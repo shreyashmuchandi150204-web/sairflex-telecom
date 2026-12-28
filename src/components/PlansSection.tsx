@@ -1,179 +1,120 @@
-/**
- * Sairflex Telecom Plans Section
- * Showcases prepaid/postpaid mobile plans and data bundles
- */
+"use client";
 
-import Link from "next/link";
+import { useState } from "react";
+import { ArrowRight } from "lucide-react";
+import {
+  broadbandPlans,
+  dataBundles,
+  postpaidPlans,
+  prepaidPlans,
+  type PlanItem,
+} from "@/lib/plans";
+import Container from "./ui/Container";
+import SectionHeading from "./ui/SectionHeading";
+import PricingCard from "./ui/PricingCard";
+import { ButtonLink } from "./ui/Button";
 
-interface PlanCard {
-  name: string;
-  type: string;
-  data: string;
-  validity: string;
-  price: string;
-  popular?: boolean;
-}
+type PlanTabId = "prepaid" | "postpaid" | "bundles" | "broadband";
 
-const prepaidPlans: PlanCard[] = [
+const tabs: Array<{ id: PlanTabId; label: string; href: string; plans: PlanItem[]; gridCols: string }> = [
   {
-    name: "Starter",
-    type: "Prepaid",
-    data: "5GB",
-    validity: "28 days",
-    price: "₦500",
+    id: "prepaid",
+    label: "Prepaid Mobile",
+    href: "/mobile",
+    plans: prepaidPlans,
+    gridCols: "lg:grid-cols-3",
   },
   {
-    name: "Value",
-    type: "Prepaid",
-    data: "15GB",
-    validity: "28 days",
-    price: "₦1,200",
+    id: "postpaid",
+    label: "Postpaid Mobile",
+    href: "/mobile#postpaid",
+    plans: postpaidPlans,
+    gridCols: "lg:grid-cols-3",
   },
   {
-    name: "Power",
-    type: "Prepaid",
-    data: "50GB",
-    validity: "28 days",
-    price: "₦3,000",
+    id: "bundles",
+    label: "Data Bundles",
+    href: "/mobile#bundles",
+    plans: dataBundles,
+    gridCols: "lg:grid-cols-3",
+  },
+  {
+    id: "broadband",
+    label: "Home Fiber",
+    href: "/broadband",
+    plans: broadbandPlans,
+    gridCols: "lg:grid-cols-4",
   },
 ];
-
-const postpaidPlans: PlanCard[] = [
-  {
-    name: "Basic",
-    type: "Postpaid",
-    data: "Unlimited",
-    validity: "Monthly",
-    price: "₦2,500",
-  },
-  {
-    name: "Plus",
-    type: "Postpaid",
-    data: "Unlimited",
-    validity: "Monthly",
-    price: "₦4,500",
-    popular: true,
-  },
-  {
-    name: "Premium",
-    type: "Postpaid",
-    data: "Unlimited + 5G",
-    validity: "Monthly",
-    price: "₦8,000",
-  },
-];
-
-const dataBundles: PlanCard[] = [
-  {
-    name: "Daily 500MB",
-    type: "Data",
-    data: "500MB",
-    validity: "1 day",
-    price: "₦150",
-  },
-  {
-    name: "Weekly 5GB",
-    type: "Data",
-    data: "5GB",
-    validity: "7 days",
-    price: "₦500",
-  },
-  {
-    name: "Monthly 25GB",
-    type: "Data",
-    data: "25GB",
-    validity: "30 days",
-    price: "₦1,500",
-  },
-];
-
-function PlanCard({ plan }: { plan: PlanCard }) {
-  return (
-    <div
-      className="border border-slate-mist rounded-lg p-6 bg-white relative hover:shadow-lg transition-shadow"
-      style={{
-        borderColor:
-          plan.popular ? "var(--color-teal)" : "var(--color-slate-mist)",
-      }}
-    >
-      {plan.popular && (
-        <span
-          className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-xs font-semibold rounded-full"
-          style={{
-            backgroundColor: "var(--color-teal)",
-            color: "var(--color-off-white)",
-          }}
-        >
-          Most Popular
-        </span>
-      )}
-      <div className="text-navy-light text-sm mb-2">{plan.type}</div>
-      <h3 className="text-xl font-bold text-navy mb-3">{plan.name}</h3>
-      <div className="text-navy mb-4">
-        <span className="text-2xl font-bold">{plan.data}</span>
-        <span className="text-navy-light text-sm ml-2">{plan.validity}</span>
-      </div>
-      <div className="text-navy font-bold mb-4">{plan.price}</div>
-      <Link
-        href="/mobile"
-        className="block w-full text-center py-2 rounded-md text-white font-medium"
-        style={{ backgroundColor: plan.popular ? "var(--color-teal)" : "var(--color-navy)" }}
-      >
-        Get This Plan
-      </Link>
-    </div>
-  );
-}
 
 export default function PlansSection() {
+  const [activeTab, setActiveTab] = useState<PlanTabId>("prepaid");
+  const current = tabs.find((tab) => tab.id === activeTab) ?? tabs[0];
+
   return (
-    <section className="py-16 bg-off-white">
-      <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-navy mb-4">
-            Mobile Plans & Data Bundles
-          </h2>
-          <p className="text-navy-light max-w-2xl mx-auto">
-            Choose from our range of prepaid and postpaid plans with flexible
-            data options for 4G and 5G networks.
+    <section
+      id="plans"
+      className="py-16 sm:py-20 lg:py-24 bg-off-white border-b border-slate-mist/70"
+    >
+      <Container>
+        <SectionHeading
+          eyebrow="Transparent Pricing"
+          title="Flexible plans in MUR for every connection"
+          description="Switch categories to compare prepaid flexibility, monthly postpaid control, one-off data passes, and home fiber speeds."
+        />
+
+        <div className="mt-9 flex justify-center">
+          <div
+            role="tablist"
+            aria-label="Service plan categories"
+            className="inline-flex flex-wrap justify-center gap-1 rounded-2xl border border-slate-mist bg-white p-1.5 shadow-[var(--shadow-card)]"
+          >
+            {tabs.map((tab) => {
+              const selected = tab.id === activeTab;
+              return (
+                <button
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
+                  role="tab"
+                  type="button"
+                  aria-selected={selected}
+                  aria-controls={`panel-${tab.id}`}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer min-h-[42px] ${
+                    selected
+                      ? "bg-navy text-white shadow-sm"
+                      : "text-slate-text hover:text-navy hover:bg-surface-muted"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div
+          id={`panel-${current.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${current.id}`}
+          className={`mt-10 grid grid-cols-1 md:grid-cols-2 ${current.gridCols} gap-5 sm:gap-6 items-stretch`}
+        >
+          {current.plans.map((plan) => (
+            <PricingCard key={plan.id} plan={plan} />
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-mist bg-white px-5 py-4">
+          <p className="text-xs sm:text-sm text-slate-text text-center sm:text-left">
+            Illustrative MUR pricing shown for planning and demonstration. Final
+            tariffs, taxes, and contract terms will be confirmed prior to activation.
           </p>
+          <ButtonLink href={current.href} variant="outline" size="sm">
+            Compare all {current.label.toLowerCase()}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </ButtonLink>
         </div>
-
-        {/* Prepaid Plans */}
-        <div className="mb-12">
-          <h3 className="text-xl font-semibold text-navy mb-6">
-            Prepaid Plans
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {prepaidPlans.map((plan, index) => (
-              <PlanCard key={`prepaid-${index}`} plan={plan} />
-            ))}
-          </div>
-        </div>
-
-        {/* Postpaid Plans */}
-        <div className="mb-12">
-          <h3 className="text-xl font-semibold text-navy mb-6">
-            Postpaid Plans
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {postpaidPlans.map((plan, index) => (
-              <PlanCard key={`postpaid-${index}`} plan={plan} />
-            ))}
-          </div>
-        </div>
-
-        {/* Data Bundles */}
-        <div>
-          <h3 className="text-xl font-semibold text-navy mb-6">Data Bundles</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {dataBundles.map((bundle, index) => (
-              <PlanCard key={`bundle-${index}`} plan={bundle} />
-            ))}
-          </div>
-        </div>
-      </div>
+      </Container>
     </section>
   );
 }

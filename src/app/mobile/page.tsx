@@ -1,223 +1,165 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Smartphone, MapPin } from "lucide-react";
+import { ArrowRight, Globe2, MapPin, ShieldCheck, Smartphone } from "lucide-react";
+import SiteShell from "@/components/SiteShell";
+import PageHero from "@/components/ui/PageHero";
+import Container from "@/components/ui/Container";
+import SectionHeading from "@/components/ui/SectionHeading";
+import PricingCard from "@/components/ui/PricingCard";
+import Card from "@/components/ui/Card";
+import { ButtonLink } from "@/components/ui/Button";
+import { dataBundles, postpaidPlans, prepaidPlans } from "@/lib/plans";
 
-export const metadata = {
-  title: "Mobile Plans - Sairflex Telecom",
-  description: "Prepaid and postpaid mobile plans with 4G/5G data bundles. Flexible plans for every need.",
+export const metadata: Metadata = {
+  title: "Mobile Plans & Data Bundles",
+  description:
+    "Compare flexible prepaid and postpaid mobile plans, one-off data bundles, and roaming options from SairFlex Telecom.",
 };
-
-interface PlanCard {
-  name: string;
-  type: string;
-  data: string;
-  validity: string;
-  price: string;
-  popular?: boolean;
-  features: string[];
-}
-
-const prepaidPlans: PlanCard[] = [
-  {
-    name: "Starter",
-    type: "Prepaid",
-    data: "5GB",
-    validity: "28 days",
-    price: "₦500",
-    features: ["Free calls to local numbers", "SMS bundle included", "No contract"],
-  },
-  {
-    name: "Value",
-    type: "Prepaid",
-    data: "15GB",
-    validity: "28 days",
-    price: "₦1,200",
-    features: ["Unlimited local calls", "5GB shared data", "No contract"],
-  },
-  {
-    name: "Power",
-    type: "Prepaid",
-    data: "50GB",
-    validity: "28 days",
-    price: "₦3,000",
-    features: ["Unlimited calls & SMS", "50GB data", "VIP support"],
-  },
-];
-
-const postpaidPlans: PlanCard[] = [
-  {
-    name: "Basic",
-    type: "Postpaid",
-    data: "Unlimited",
-    validity: "Monthly",
-    price: "₦2,500",
-    features: ["Unlimited calls/data", "4G speed", "Bill protection"],
-  },
-  {
-    name: "Plus",
-    type: "Postpaid",
-    data: "Unlimited + 5G",
-    validity: "Monthly",
-    price: "₦4,500",
-    popular: true,
-    features: ["5G ultra-fast speeds", "Roaming included", "Streaming optimized"],
-  },
-  {
-    name: "Premium",
-    type: "Postpaid",
-    data: "Unlimited + 5G",
-    validity: "Monthly",
-    price: "₦8,000",
-    features: ["Premium 5G speeds", "International roaming", "Cloud storage", "Priority support"],
-  },
-];
-
-function PlanCard({ plan }: { plan: PlanCard }) {
-  return (
-    <div className="border border-slate-mist rounded-lg p-6 bg-white relative hover:shadow-lg transition-shadow">
-      {plan.popular && (
-        <span
-          className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-xs font-semibold rounded-full"
-          style={{
-            backgroundColor: "var(--color-teal)",
-            color: "var(--color-off-white)",
-          }}
-        >
-          Most Popular
-        </span>
-      )}
-      <div className="text-navy-light text-sm mb-2">{plan.type}</div>
-      <h3 className="text-xl font-bold text-navy mb-3">{plan.name}</h3>
-      <div className="text-navy mb-4">
-        <span className="text-2xl font-bold">{plan.data}</span>
-        <span className="text-navy-light text-sm ml-2">{plan.validity}</span>
-      </div>
-      <div className="text-navy font-bold mb-4">{plan.price}/month</div>
-      <ul className="text-navy-light text-sm mb-4 space-y-1">
-        {plan.features.map((feature, i) => (
-          <li key={i}>✓ {feature}</li>
-        ))}
-      </ul>
-      <Link
-        href="/login"
-        className="block w-full text-center py-2 rounded-md text-white font-medium"
-        style={{ backgroundColor: plan.popular ? "var(--color-teal)" : "var(--color-navy)" }}
-      >
-        Get This Plan
-      </Link>
-    </div>
-  );
-}
 
 export default function MobilePage() {
   return (
-    <div className="flex flex-col min-h-[200vh]">
-      <Header />
-      <main className="flex-grow">
-        {/* Hero Section */}
-        <section className="bg-navy text-off-white py-16">
-          <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Mobile Plans</h1>
-            <p className="text-lg text-navy-light max-w-2xl mx-auto">
-              Choose from our range of prepaid and postpaid plans with 4G/5G data bundles. Flexible plans for every need.
-            </p>
-          </div>
-        </section>
-
-        {/* Coverage Info */}
-        <section className="bg-teal/10 py-8">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center gap-6">
-              <div className="flex items-center gap-3">
-                <MapPin className="h-6 w-6 text-teal" />
-                <span className="text-navy font-medium">5G coverage available in major cities</span>
+    <SiteShell>
+      <PageHero
+        eyebrow="Mobile Connectivity"
+        title="Flexible mobile plans for every routine"
+        description="Pick a contract-free prepaid pack, predictable monthly postpaid plan, or stackable data pass — all priced transparently in MUR."
+        breadcrumbs={[{ label: "Mobile" }]}
+        actions={
+          <>
+            <ButtonLink href="#prepaid" variant="primary">
+              Prepaid Plans
+            </ButtonLink>
+            <ButtonLink href="#postpaid" variant="outline-dark">
+              Postpaid Plans
+            </ButtonLink>
+          </>
+        }
+        aside={
+          <Card variant="dark" className="p-6 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-teal/15 text-teal-bright flex items-center justify-center">
+                <MapPin className="h-5 w-5" aria-hidden="true" />
               </div>
-              <Link
-                href="/coverage"
-                className="ml-0 md:ml-4 text-navy font-semibold hover:underline"
-              >
-                Check coverage in your area →
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Plans Section */}
-        <section className="py-16 bg-off-white">
-          <div className="container mx-auto px-4">
-            {/* Prepaid Plans */}
-            <div className="mb-12">
-              <h3 className="text-xl font-semibold text-navy mb-6">Prepaid Plans</h3>
-              <p className="text-navy-light mb-6">Pay as you go - no contracts, no hidden fees</p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {prepaidPlans.map((plan, index) => (
-                  <PlanCard key={`prepaid-${index}`} plan={plan} />
-                ))}
+              <div>
+                <p className="text-sm font-semibold text-white">4G LTE &amp; 5G-Ready</p>
+                <p className="text-xs text-text-on-dark">Check indicative reach by district</p>
               </div>
             </div>
-
-            {/* Postpaid Plans */}
-            <div className="mb-12">
-              <h3 className="text-xl font-semibold text-navy mb-6">Postpaid Plans</h3>
-              <p className="text-navy-light mb-6">Unlimited data with flexible monthly billing</p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {postpaidPlans.map((plan, index) => (
-                  <PlanCard key={`postpaid-${index}`} plan={plan} />
-                ))}
-              </div>
-            </div>
-
-            {/* Data Bundles Section */}
-            <div>
-              <h3 className="text-xl font-semibold text-navy mb-6">Add-On Data Bundles</h3>
-              <p className="text-navy-light mb-6">Need more data? Add bundles to your existing plan</p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {[
-                  { name: "Daily 500MB", data: "500MB", validity: "1 day", price: "₦150" },
-                  { name: "Weekly 5GB", data: "5GB", validity: "7 days", price: "₦500" },
-                  { name: "Monthly 25GB", data: "25GB", validity: "30 days", price: "₦1,500" },
-                ].map((bundle, index) => (
-                  <div key={index} className="border border-slate-mist rounded-lg p-6 bg-white text-center hover:shadow-lg transition-shadow">
-                    <div className="text-navy-light text-sm mb-2">Data Bundle</div>
-                    <h4 className="text-lg font-semibold text-navy mb-2">{bundle.name}</h4>
-                    <div className="text-navy mb-3">
-                      <span className="text-xl font-bold">{bundle.data}</span>
-                      <span className="text-navy-light text-sm ml-2">{bundle.validity}</span>
-                    </div>
-                    <div className="text-navy font-bold mb-4">{bundle.price}</div>
-                    <Link
-                      href="/topup"
-                      className="block w-full text-center py-2 rounded-md text-white font-medium"
-                      style={{ backgroundColor: "var(--color-navy)" }}
-                    >
-                      Add to My Plan
-                    </Link>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Roaming Section */}
-        <section className="py-16 bg-navy text-off-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-6">Roaming Plans</h2>
-            <p className="text-navy-light max-w-2xl mx-auto mb-8">
-              Stay connected when you travel. Affordable international roaming with 5G capabilities.
+            <p className="text-sm text-text-on-dark leading-relaxed">
+              Urban corridors in Port Louis and Plaines Wilhems are prioritized
+              for 5G-ready capacity while 4G LTE anchors regional coverage.
             </p>
             <Link
-              href="/contact"
-              className="px-8 py-4 rounded-md font-semibold text-navy"
-              style={{ backgroundColor: "var(--color-teal)" }}
+              href="/coverage"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-bright hover:underline"
             >
-              View Roaming Options
+              Open Coverage Explorer
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+          </Card>
+        }
+      />
+
+      {/* Prepaid Plans */}
+      <section id="prepaid" className="py-16 sm:py-20 bg-white border-b border-slate-mist/70 scroll-mt-20">
+        <Container>
+          <SectionHeading
+            align="left"
+            eyebrow="No Contract"
+            title="Prepaid Plans"
+            description="Top up on your own schedule with clear 28-day allowances and no surprise overage bills."
+          />
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {prepaidPlans.map((plan) => (
+              <PricingCard key={plan.id} plan={plan} />
+            ))}
           </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+        </Container>
+      </section>
+
+      {/* Postpaid Plans */}
+      <section id="postpaid" className="py-16 sm:py-20 bg-off-white border-b border-slate-mist/70 scroll-mt-20">
+        <Container>
+          <SectionHeading
+            align="left"
+            eyebrow="Monthly Billing"
+            title="Postpaid Plans"
+            description="Consolidated billing, built-in spend controls, and high-capacity data built for daily work."
+          />
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {postpaidPlans.map((plan) => (
+              <PricingCard key={plan.id} plan={plan} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Data Bundles */}
+      <section id="bundles" className="py-16 sm:py-20 bg-white border-b border-slate-mist/70 scroll-mt-20">
+        <Container>
+          <SectionHeading
+            align="left"
+            eyebrow="One-Off Add-Ons"
+            title="Data Bundles"
+            description="Need extra data for a busy week or trip? Add a standalone pass without auto-renewal."
+          />
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {dataBundles.map((bundle) => (
+              <PricingCard key={bundle.id} plan={bundle} />
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-text-muted">
+            Note: All MUR prices shown are illustrative until final production tariffs are connected.
+          </p>
+        </Container>
+      </section>
+
+      {/* Roaming & Features */}
+      <section className="py-16 sm:py-20 bg-off-white">
+        <Container>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            {[
+              {
+                icon: Smartphone,
+                title: "eSIM & Physical SIM Ready",
+                text: "Designed to support quick digital eSIM provisioning alongside standard tri-cut SIM cards.",
+              },
+              {
+                icon: ShieldCheck,
+                title: "Spend & Usage Alerts",
+                text: "Receive threshold notifications inside the Customer Portal before hitting your plan limit.",
+              },
+              {
+                icon: Globe2,
+                title: "International Roaming",
+                text: "Request travel data packs prior to departure to avoid unexpected pay-as-you-go roaming charges.",
+              },
+            ].map((item) => (
+              <Card key={item.title} className="p-6">
+                <div className="h-11 w-11 rounded-xl bg-teal-soft text-teal-dark flex items-center justify-center mb-4">
+                  <item.icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-semibold text-navy mb-2">{item.title}</h3>
+                <p className="text-sm text-slate-text leading-relaxed">{item.text}</p>
+              </Card>
+            ))}
+          </div>
+
+          <div className="rounded-3xl bg-navy text-white p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="max-w-xl">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                Planning international travel or corporate SIM fleets?
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-text-on-dark">
+                Reach out to our team for roaming options or multi-line business inquiries.
+              </p>
+            </div>
+            <ButtonLink href="/contact-us?service=roaming" variant="primary" size="lg">
+              Request Roaming Info
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+    </SiteShell>
   );
 }

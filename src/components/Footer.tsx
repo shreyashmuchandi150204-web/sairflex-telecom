@@ -1,54 +1,35 @@
-/**
- * Sairflex Telecom Footer
- * Standard footer with quick links, contact info, and legal links
- */
-
 import Link from "next/link";
-
-const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "Mobile Plans", href: "/mobile" },
-  { label: "Broadband", href: "/broadband" },
-];
-
-const supportLinks = [
-  { label: "Contact Us", href: "/contact-us" },
-  { label: "Support", href: "/support" },
-  { label: "Coverage Checker", href: "/coverage" },
-];
-
-const legalLinks = [
-  { label: "Privacy Policy", href: "/privacy" },
-  { label: "Terms of Service", href: "/terms" },
-];
+import { Mail, MapPin, Phone } from "lucide-react";
+import { siteConfig } from "@/lib/site-config";
+import Logo from "./ui/Logo";
+import Container from "./ui/Container";
 
 export default function Footer() {
   return (
-    <footer className="bg-navy text-off-white py-12">
-      <div className="container mx-auto px-4">
-        {/* Top Links Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-          {/* Brand/Logo */}
-          <div>
-            <h2 className="text-2xl font-bold mb-4 text-white">
-              <span className="text-teal">Sairflex</span>
-              <span className="text-navy-light ml-1">Telecom</span>
-            </h2>
-            <p className="text-navy-light text-sm">
-              Fast, reliable telecommunications for your business and
-              personal needs.
+    <footer className="bg-navy-deep text-text-on-dark border-t border-white/10">
+      <Container className="py-14 lg:py-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4 space-y-4">
+            <Logo variant="light" />
+            <p className="text-sm leading-relaxed text-text-on-dark max-w-xs">
+              {siteConfig.tagline}
+            </p>
+            <p className="text-xs text-text-on-dark/75 leading-relaxed max-w-xs">
+              Platform preview: plans, coverage indicators, and portal data are
+              illustrative and awaiting live backend integration.
             </p>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="font-semibold text-off-white mb-3">Quick Links</h3>
-            <ul className="space-y-2">
-              {quickLinks.map((link) => (
+          <div className="lg:col-span-2">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-white mb-4">
+              Services
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {siteConfig.footerNav.services.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-navy-light hover:text-off-white transition-colors"
+                    className="text-text-on-dark hover:text-teal-bright transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -57,15 +38,16 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Support */}
-          <div>
-            <h3 className="font-semibold text-off-white mb-3">Support</h3>
-            <ul className="space-y-2">
-              {supportLinks.map((link) => (
+          <div className="lg:col-span-2">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-white mb-4">
+              Company
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {siteConfig.footerNav.company.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-navy-light hover:text-off-white transition-colors"
+                    className="text-text-on-dark hover:text-teal-bright transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -74,35 +56,54 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Contact */}
-          <div>
-            <h3 className="font-semibold text-off-white mb-3">Contact</h3>
-            <div className="text-navy-light text-sm space-y-2">
-              <div>📞 +230 123 4567</div>
-              <div>📧 info@sairflex.tm</div>
-              <div>🏢 Port Louis, Mauritius</div>
-            </div>
+          <div className="lg:col-span-4">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-white mb-4">
+              Contact
+            </h3>
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-start gap-2.5">
+                <Phone className="h-4 w-4 text-teal-bright shrink-0 mt-0.5" aria-hidden="true" />
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`}
+                  className="hover:text-white transition-colors tabular-nums"
+                >
+                  {siteConfig.contact.phone}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Mail className="h-4 w-4 text-teal-bright shrink-0 mt-0.5" aria-hidden="true" />
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="hover:text-white transition-colors break-all"
+                >
+                  {siteConfig.contact.email}
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <MapPin className="h-4 w-4 text-teal-bright shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  {siteConfig.contact.addressLine1}, {siteConfig.contact.addressLine2}
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-navy-light pt-6 flex flex-col md:flex-row justify-between items-center text-navy-light text-sm">
-          <p>
-            © 2026 Sairflex Telecom. All rights reserved.
-          </p>
-          <div className="flex items-center space-x-6 mt-4 md:mt-0">
-            {legalLinks.map((link) => (
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-text-on-dark/80">
+          <p>© 2026 {siteConfig.name}. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-6">
+            {siteConfig.footerNav.legal.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="hover:text-off-white transition-colors"
+                className="hover:text-white transition-colors"
               >
                 {link.label}
               </Link>
             ))}
           </div>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

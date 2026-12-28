@@ -1,94 +1,76 @@
 import Link from "next/link";
-import DateDisplay from "./DateDisplay";
+import SiteShell from "@/components/SiteShell";
+import PageHero from "@/components/ui/PageHero";
+import Container from "@/components/ui/Container";
+import Card from "@/components/ui/Card";
+
+const sections = [
+  {
+    heading: "1. Acceptance of Terms",
+    body: "By accessing or subscribing to SairFlex Telecom services, you agree to abide by these Terms of Service and any plan-specific disclosures presented during checkout.",
+  },
+  {
+    heading: "2. Account Eligibility & Security",
+    body: "Account holders must meet the legal age requirement to enter telecommunications contracts in Mauritius and are responsible for safeguarding account passwords, PIN codes, and linked devices.",
+  },
+  {
+    heading: "3. Pricing, Billing & Taxes",
+    body: "All prices shown on this preview website are illustrative MUR figures. Final tariffs, applicable taxes, billing cycles, and payment methods will be confirmed prior to live service activation.",
+  },
+  {
+    heading: "4. Service Availability & Maintenance",
+    body: "Connectivity depends on local network conditions, hardware compatibility, and scheduled maintenance windows. Planned maintenance affecting service will be communicated with reasonable notice.",
+  },
+  {
+    heading: "5. Acceptable Use",
+    body: "Services must be used lawfully and must not interfere with network security, stability, or other subscribers. Repeated abuse or fraudulent usage may lead to account suspension.",
+  },
+  {
+    heading: "6. Limitation of Liability",
+    body: "To the maximum extent permitted by applicable law, SairFlex Telecom is not liable for indirect, incidental, or consequential losses resulting from service interruptions or third-party integrations.",
+  },
+  {
+    heading: "7. Governing Law",
+    body: "These terms are governed by the laws of the Republic of Mauritius. Any disputes will fall under the jurisdiction of the courts of Port Louis.",
+  },
+];
 
 export default function TermsContent() {
   return (
-    <div className="min-h-[200vh] bg-off-white">
-      <header className="bg-navy text-off-white py-4">
-        <div className="container mx-auto px-4">
-          <Link href="/" className="text-2xl font-bold text-white">
-            <span className="text-teal">Sairflex</span>
-            <span className="text-navy-light ml-1">Telecom</span>
-          </Link>
-        </div>
-      </header>
-
-      <main className="container mx-auto px-4 py-12 max-w-4xl">
-        <h1 className="text-3xl font-bold text-navy mb-8">Terms of Service</h1>
-
-        <div className="bg-white rounded-lg p-8 shadow-sm">
-          <p className="text-navy-light text-sm mb-6">
-            Last updated: <DateDisplay />
-          </p>
-
-          <h2 className="text-xl font-semibold text-navy mb-4">
-            1. Acceptance of Terms
-          </h2>
-          <p className="text-navy-light mb-4">
-            By using Sairflex Telecom services, you agree to these Terms of
-            Service. If you do not agree, do not use our services.
-          </p>
-
-          <h2 className="text-xl font-semibold text-navy mb-4">
-            2. Account Registration
-          </h2>
-          <p className="text-navy-light mb-4">
-            You must be at least 18 years old to register for an account. You
-            are responsible for maintaining the confidentiality of your
-            account credentials.
-          </p>
-
-          <h2 className="text-xl font-semibold text-navy mb-4">
-            3. Payment Terms
-          </h2>
-          <p className="text-navy-light mb-4">
-            All fees are payable in advance. We accept credit cards, debit
-            cards, and mobile money payments. Late payments may result in
-            service suspension.
-          </p>
-
-          <h2 className="text-xl font-semibold text-navy mb-4">
-            4. Service Availability
-          </h2>
-          <p className="text-navy-light mb-4">
-            We strive for 99.9% uptime but cannot guarantee uninterrupted
-            service. Maintenance may be performed with reasonable notice.
-          </p>
-
-          <h2 className="text-xl font-semibold text-navy mb-4">
-            5. Limitation of Liability
-          </h2>
-          <p className="text-navy-light mb-4">
-            To the maximum extent permitted by law, we shall not be liable for
-            any indirect, incidental, special, or consequential damages.
-          </p>
-
-          <h2 className="text-xl font-semibold text-navy mb-4">
-            6. Termination
-          </h2>
-          <p className="text-navy-light mb-4">
-            We may suspend or terminate your account for breach of these terms
-            or fraudulently acquired usage.
-          </p>
-
-          <h2 className="text-xl font-semibold text-navy mb-4">
-            7. Governing Law
-          </h2>
-          <p className="text-navy-light">
-            These terms are governed by the laws of Mauritius. Disputes will
-            be resolved in the courts of Port Louis.
-          </p>
-        </div>
-
-        <div className="mt-8">
-          <Link
-            href="/privacy"
-            className="text-teal hover:underline text-sm"
-          >
-            View Privacy Policy
-          </Link>
-        </div>
-      </main>
-    </div>
+    <SiteShell>
+      <PageHero
+        eyebrow="Legal"
+        title="Terms of Service"
+        description="Draft service terms outlining customer responsibilities, billing clarity, and network usage."
+        breadcrumbs={[{ label: "Terms of Service" }]}
+      />
+      <section className="py-14 sm:py-20 bg-off-white">
+        <Container size="narrow">
+          <Card className="p-7 sm:p-10 space-y-8">
+            <p className="text-xs font-medium text-text-muted border-b border-slate-mist pb-4">
+              Last reviewed: December 2026 · Draft template pending legal counsel review before launch
+            </p>
+            {sections.map((sec) => (
+              <section key={sec.heading}>
+                <h2 className="text-lg font-semibold text-navy mb-2">
+                  {sec.heading}
+                </h2>
+                <p className="text-sm sm:text-[15px] text-slate-text leading-relaxed">
+                  {sec.body}
+                </p>
+              </section>
+            ))}
+            <div className="pt-4 border-t border-slate-mist flex flex-wrap gap-6 text-sm">
+              <Link href="/privacy" className="font-semibold text-teal-dark hover:underline">
+                View Privacy Policy
+              </Link>
+              <Link href="/contact-us" className="font-medium text-slate-text hover:text-navy">
+                Contact Us
+              </Link>
+            </div>
+          </Card>
+        </Container>
+      </section>
+    </SiteShell>
   );
 }

@@ -1,112 +1,177 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
+import { Compass, Eye, HeartHandshake, ShieldCheck, Zap } from "lucide-react";
+import SiteShell from "@/components/SiteShell";
+import PageHero from "@/components/ui/PageHero";
+import Container from "@/components/ui/Container";
+import SectionHeading from "@/components/ui/SectionHeading";
+import Card from "@/components/ui/Card";
+import { ButtonLink } from "@/components/ui/Button";
 
-export const metadata = {
-  title: "About Us - Sairflex Telecom",
-  description: "Learn about Sairflex Telecom - our mission, vision, and history as a leading telecommunications provider in Mauritius.",
+export const metadata: Metadata = {
+  title: "About Us",
+  description:
+    "Learn about SairFlex Telecom's mission, service principles, and commitment to clear, reliable connectivity in Mauritius.",
 };
+
+const values = [
+  {
+    icon: ShieldCheck,
+    title: "Transparency",
+    description:
+      "Plain-language tariffs, visible billing breakdowns, and honest communication about service availability.",
+  },
+  {
+    icon: Zap,
+    title: "Practical Innovation",
+    description:
+      "Modern fiber gateways, eSIM readiness, and responsive self-service tools focused on removing customer friction.",
+  },
+  {
+    icon: Compass,
+    title: "Dependability",
+    description:
+      "Network and support workflows designed for predictable performance across homes and business sites.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Customer Respect",
+    description:
+      "Accessible help channels, clear escalation paths, and straightforward privacy controls.",
+  },
+];
+
+const milestones = [
+  {
+    period: "Foundation",
+    title: "Service vision established",
+    description:
+      "SairFlex Telecom began with a clear objective: combine dependable mobile and fiber connectivity with an uncluttered digital experience.",
+  },
+  {
+    period: "Platform Architecture",
+    title: "Self-service & district tooling",
+    description:
+      "Developed the web platform structure encompassing mobile plans, home fiber tiers, enterprise scoping, coverage exploration, and portal workflows.",
+  },
+  {
+    period: "Production Readiness",
+    title: "Preparing live backend integrations",
+    description:
+      "Cleanly separating UI interfaces from BSS billing, authentication, live GIS coverage, and payment gateways ahead of commercial launch.",
+  },
+];
 
 export default function AboutPage() {
   return (
-    <div className="flex flex-col min-h-[200vh]">
-      <Header />
-      <main className="flex-grow">
-        {/* Hero Section */}
-        <section className="bg-navy text-off-white py-16">
-          <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">About Sairflex Telecom</h1>
-            <p className="text-lg text-navy-light max-w-2xl mx-auto">
-              Connecting businesses and communities with reliable, high-speed telecommunications solutions
-            </p>
-          </div>
-        </section>
+    <SiteShell>
+      <PageHero
+        eyebrow="About SairFlex"
+        title="Connecting Mauritius with clarity and care"
+        description="We believe telecommunications software and service should feel calm, transparent, and effortless to manage across every device."
+        breadcrumbs={[{ label: "About Us" }]}
+      />
 
-        {/* Mission & Vision */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="text-3xl font-bold text-navy mb-4">Our Mission</h2>
-                <p className="text-navy-light mb-6">
-                  To provide fast, reliable, and affordable telecommunications services that enable our
-                  customers to stay connected and thrive in the digital age.
-                </p>
-                <p className="text-navy-light">
-                  We are committed to delivering exceptional service and innovation across all our
-                  offerings, from mobile connectivity to broadband solutions.
-                </p>
+      {/* Mission & Vision */}
+      <section className="py-16 sm:py-20 bg-white border-b border-slate-mist/70">
+        <Container>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <Card className="p-7 sm:p-9">
+              <div className="h-11 w-11 rounded-xl bg-teal-soft text-teal-dark flex items-center justify-center mb-5">
+                <Compass className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="bg-off-white rounded-lg p-8 shadow-sm">
-                <h3 className="text-xl font-semibold text-navy mb-4">Our Vision</h3>
-                <p className="text-navy-light">
-                  To be Mauritius&#39; leading telecommunications provider, recognized for innovation,
-                  reliability, and outstanding customer service.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Company History */}
-        <section className="py-16 bg-off-white">
-          <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-navy text-center mb-12">Our Journey</h2>
-
-            <div className="max-w-3xl mx-auto">
-              <div className="space-y-12">
-                <div>
-                  <h3 className="text-xl font-semibold text-navy mb-2">2024 - Founding</h3>
-                  <p className="text-navy-light">
-                    Sairflex Telecom was founded with a vision to revolutionize telecommunications in
-                    Mauritius through innovative solutions and exceptional customer service.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-navy mb-2">2025 - Network Expansion</h3>
-                  <p className="text-navy-light">
-                    We expanded our 4G network coverage across major urban centers, establishing we
-                    are a reliable choice for businesses and individuals alike.
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-xl font-semibold text-navy mb-2">2026 - 5G Ready</h3>
-                  <p className="text-navy-light">
-                    Today, Sairflex Telecom is preparing for the 5G era, with infrastructure and
-                    plans ready to support the next generation of connectivity.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Core Values */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-navy mb-4">Our Values</h2>
-              <p className="text-navy-light max-w-2xl mx-auto">
-                The principles that guide our service and decision-making every day
+              <h2 className="text-2xl font-bold text-navy mb-3">Our Mission</h2>
+              <p className="text-slate-text leading-relaxed">
+                To deliver straightforward mobile, fiber broadband, and business
+                connectivity backed by responsive support and an intuitive
+                self-service platform that respects our customers&apos; time.
               </p>
-            </div>
+            </Card>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                { title: "Integrity", desc: "We operate with transparency and honesty in all our dealings" },
-                { title: "Innovation", desc: "We continuously invest in technology to serve our customers better" },
-                { title: "Reliability", desc: "We deliver consistent, high-quality service you can count on" },
-                { title: "Customer Focus", desc: "Our customers are at the heart of everything we do" },
-              ].map((value) => (
-                <div key={value.title} className="bg-off-white rounded-lg p-6 shadow-sm">
-                  <h4 className="text-lg font-semibold text-navy mb-2">{value.title}</h4>
-                  <p className="text-navy-light text-sm">{value.desc}</p>
-                </div>
-              ))}
-            </div>
+            <Card variant="navy" className="p-7 sm:p-9">
+              <div className="h-11 w-11 rounded-xl bg-white/10 text-teal-bright flex items-center justify-center mb-5">
+                <Eye className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-3">Our Vision</h2>
+              <p className="text-text-on-dark leading-relaxed">
+                To set a thoughtful standard for modern telecommunications in
+                Mauritius — pairing durable infrastructure planning with clear
+                pricing, strong accessibility, and dependable day-to-day service.
+              </p>
+            </Card>
           </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+        </Container>
+      </section>
+
+      {/* Milestones */}
+      <section className="py-16 sm:py-20 bg-off-white border-b border-slate-mist/70">
+        <Container size="narrow">
+          <SectionHeading
+            eyebrow="Roadmap"
+            title="Building step by step"
+            description="A pragmatic progression from brand vision to production-ready telecommunications platform."
+          />
+
+          <div className="mt-12 space-y-6">
+            {milestones.map((item, idx) => (
+              <div
+                key={item.title}
+                className="flex gap-5 rounded-2xl border border-slate-mist bg-white p-6 shadow-[var(--shadow-card)]"
+              >
+                <div className="flex flex-col items-center shrink-0">
+                  <span className="h-9 w-9 rounded-full bg-navy text-teal-bright text-sm font-bold flex items-center justify-center tabular-nums">
+                    {idx + 1}
+                  </span>
+                  {idx < milestones.length - 1 && (
+                    <span className="mt-2 w-px flex-1 bg-slate-mist" aria-hidden="true" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-teal-dark mb-1">
+                    {item.period}
+                  </p>
+                  <h3 className="text-lg font-semibold text-navy mb-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-slate-text leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Core Values */}
+      <section className="py-16 sm:py-20 bg-white">
+        <Container>
+          <SectionHeading
+            eyebrow="Principles"
+            title="What guides our decisions"
+            description="Four commitments behind every interface, plan structure, and customer interaction."
+          />
+
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {values.map((val) => (
+              <Card key={val.title} variant="muted" className="p-6">
+                <div className="h-10 w-10 rounded-xl bg-white border border-slate-mist text-teal-dark flex items-center justify-center mb-4">
+                  <val.icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="text-base font-semibold text-navy mb-2">{val.title}</h3>
+                <p className="text-sm text-slate-text leading-relaxed">
+                  {val.description}
+                </p>
+              </Card>
+            ))}
+          </div>
+
+          <div className="mt-12 text-center">
+            <ButtonLink href="/contact-us" variant="primary" size="lg">
+              Get in Touch with SairFlex
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+    </SiteShell>
   );
 }

@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SairFlex Telecom
 
-## Getting Started
+Modern telecommunications platform built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, and **Lucide React**.
 
-First, run the development server:
+> **Preview Status:** This repository provides the complete public website and a clearly labeled **demonstration** Customer Portal. Live backend integrations (authentication, billing/payments, GIS coverage lookup, and email submission) are isolated behind typed service interfaces in `src/lib/services/`.
+
+---
+
+## Documentation
+
+- [`AUDIT_REPORT.md`](./AUDIT_REPORT.md) — Baseline repository audit, broken links, defects, and fixes.
+- [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) — Colour tokens, typography, spacing, shadows, component variants, and motion principles.
+
+---
+
+## Local Development
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server (Turbopack) |
+| `npm run lint` | Run ESLint across the repository |
+| `npx tsc --noEmit` | Run TypeScript type check |
+| `npm run build` | Build optimized production bundle |
+| `npm run start` | Serve production build locally |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Routes Overview
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Public Pages
+- `/` — Landing page (hero, services, interactive plan switcher, fiber & enterprise spotlights)
+- `/mobile` — Prepaid, postpaid, data bundles, roaming info
+- `/broadband` — Fiber broadband tiers (50 Mbps – 1 Gbps) and onboarding steps
+- `/business` — Enterprise capabilities and SME starting packages
+- `/coverage` — Searchable Mauritius district coverage explorer (illustrative data)
+- `/topup` — Interactive prepaid airtime & data bundle summary builder (demo)
+- `/support` — Searchable & filterable FAQ help center
+- `/about-us` — Mission, vision, roadmap, and core values
+- `/contact-us` — Validated inquiry form (demo — requires `POST /api/contact`)
+- `/login` — Sign-in UI, password recovery preview, and demo portal entry
+- `/register` — Account registration UI with client-side validation (demo)
+- `/privacy` — Draft privacy policy
+- `/terms` — Draft terms of service
+- `/sitemap.xml` & `/robots.txt` — SEO routes
 
-## Deploy on Vercel
+### Customer Portal (Demonstration Data Only)
+- `/portal` — Overview & recent activity
+- `/portal/dashboard` — Usage meters, daily data chart, subscribed services
+- `/portal/account` — Editable profile preview & placeholder payment channels
+- `/portal/billing` — Statement breakdown, invoice modal, client-side TXT download
+- `/portal/settings` — Notification toggles, PIN validation preview, region preferences
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Environment Variables
+
+Copy `.env.example` to `.env.local` for local overrides. Never commit `.env.local` or secret API keys.
+
+| Variable | Scope | Purpose |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Public | Base URL for `metadataBase`, `sitemap.xml`, and `robots.txt` |
+
+---
+
+## Required Backend Integrations for Live Production
+
+Replace `src/lib/services/demo-service.ts` with real API adapters adhering to `src/lib/services/types.ts`:
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/auth/login` | Real session/JWT authentication with CSRF & rate limiting |
+| `POST /api/auth/register` | Account onboarding & email/SMS verification |
+| `POST /api/auth/forgot-password` | Recovery token email dispatch |
+| `POST /api/contact` | Validated contact & sales inquiry delivery (CRM / SMTP) |
+| `GET /api/coverage?query=...` | Live GIS / street-level fiber & mobile coverage check |
+| `GET /api/portal/me` | Authenticated customer profile & subscriptions |
+| `PATCH /api/portal/profile` | Persist contact detail updates |
+| `GET /api/portal/usage` | Live data, voice, and SMS telemetry |
+| `GET /api/portal/invoices` | Signed invoice records & PDF downloads |
+| `POST /api/portal/payments/intent` | PCI-compliant payment processor checkout |
+| `POST /api/topup` | Live prepaid airtime / bundle provisioning |
+| `PATCH /api/portal/preferences` | Persist notification & language settings |
+
+---
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub/GitLab/Bitbucket (set **Root Directory** to `sairflex-telecom` if importing the parent monorepo folder).
+2. Add `NEXT_PUBLIC_SITE_URL` in **Project Settings → Environment Variables**.
+3. Framework Preset: **Next.js** (build command `npm run build`, default output).
+4. Deploy and verify `/sitemap.xml`, `/robots.txt`, `/404`, and all core navigation routes.
+
+### Pre-Launch Production Checklist
+- [ ] Replace `*.example` URLs/emails in `src/lib/site-config.ts` and `.env.local`
+- [ ] Connect real auth, billing, top-up, contact, and GIS coverage APIs
+- [ ] Have Privacy Policy and Terms of Service reviewed by legal counsel
+- [ ] Confirm final MUR tariffs, taxes, and commercial copy
+- [ ] Confirm `npm run lint`, `npx tsc --noEmit`, and `npm run build` pass with zero errors
+- [ ] Clean up any accidental untracked local folder (`D:Projects/...`) if present on Windows

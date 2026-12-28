@@ -1,207 +1,193 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Link from "next/link";
-import { Router, Cloud, Download, Upload } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { ArrowRight, CheckCircle2, Download, Router, Upload, Wifi } from "lucide-react";
+import SiteShell from "@/components/SiteShell";
+import PageHero from "@/components/ui/PageHero";
+import Container from "@/components/ui/Container";
+import SectionHeading from "@/components/ui/SectionHeading";
+import PricingCard from "@/components/ui/PricingCard";
+import Card from "@/components/ui/Card";
+import { ButtonLink } from "@/components/ui/Button";
+import { broadbandPlans } from "@/lib/plans";
 
-export const metadata = {
-  title: "Home Internet - Sairflex Telecom",
-  description: "High-speed fiber broadband with routers included. Unlimited data, no contracts. Check coverage in your area.",
+export const metadata: Metadata = {
+  title: "Fiber Broadband & Home Internet",
+  description:
+    "Explore high-speed home fiber broadband plans from 50 Mbps to 1 Gbps with modern Wi-Fi routers and unlimited data allowances.",
 };
 
-interface BroadbandPlan {
-  name: string;
-  speed: string;
-  data: string;
-  price: string;
-  features: string[];
-  popular?: boolean;
-  router?: string;
-}
-
-const broadbandPlans: BroadbandPlan[] = [
+const steps = [
   {
-    name: "Basic Fiber",
-    speed: "Up to 50 Mbps",
-    data: "Unlimited",
-    price: "₦1,500/month",
-    router: "Fiber Router",
-    features: ["Free installation", "24/7 support", "Wi-Fi included"],
+    step: "01",
+    title: "Check district availability",
+    description:
+      "Confirm indicative FTTH readiness in your area using our Coverage Explorer before submitting an order.",
   },
   {
-    name: "Standard Fiber",
-    speed: "Up to 200 Mbps",
-    data: "Unlimited",
-    price: "₦2,800/month",
-    router: "Wi-Fi 6 Router",
-    features: ["Free installation", "24/7 support", "Wi-Fi 6", "5 devices supported"],
-    popular: true,
+    step: "02",
+    title: "Schedule installation",
+    description:
+      "Pick a preferred appointment slot for optical termination, wall neatening, and Wi-Fi gateway setup.",
   },
   {
-    name: "Premium Fiber",
-    speed: "Up to 1 Gbps",
-    data: "Unlimited",
-    price: "₦4,500/month",
-    router: "Wi-Fi 6E Router",
-    features: ["Installation & setup included", "Premium support", "Wi-Fi 6E", "Unlimited devices", "Static IP optional"],
-  },
-  {
-    name: "Business Fiber",
-    speed: "Up to 1 Gbps",
-    data: "Unlimited",
-    price: "₦7,500/month",
-    router: "Business Router",
-    features: ["Dedicated bandwidth", "Static IP included", "SLA guarantee", "On-site support", "Multiple VLANs"],
+    step: "03",
+    title: "Connect and verify",
+    description:
+      "We verify line signal levels, configure your Wi-Fi network, and walk you through portal usage controls.",
   },
 ];
 
-function PlanCard({ plan }: { plan: BroadbandPlan }) {
-  return (
-    <div className="border border-slate-mist rounded-lg p-6 bg-white relative hover:shadow-lg transition-shadow">
-      {plan.popular && (
-        <span
-          className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-xs font-semibold rounded-full"
-          style={{
-            backgroundColor: "var(--color-teal)",
-            color: "var(--color-off-white)",
-          }}
-        >
-          Most Popular
-        </span>
-      )}
-      <div className="text-navy-light text-sm mb-2">Fiber Broadband</div>
-      <h3 className="text-xl font-bold text-navy mb-3">{plan.name}</h3>
-      <div className="text-navy mb-4">
-        <span className="text-2xl font-bold">{plan.speed.split(' ')[2]} Mbps</span>
-      </div>
-      <div className="text-navy font-bold mb-4">{plan.price.replace('/month', '')}/mo</div>
-      <div className="text-navy-light text-sm mb-4">Includes: {plan.router}</div>
-      <ul className="text-navy-light text-sm mb-4 space-y-1">
-        {plan.features.slice(0, 3).map((feature, i) => (
-          <li key={i}>✓ {feature}</li>
-        ))}
-      </ul>
-      <Link
-        href="/login"
-        className="block w-full text-center py-2 rounded-md text-white font-medium"
-        style={{ backgroundColor: plan.popular ? "var(--color-teal)" : "var(--color-navy)" }}
-      >
-        Get Started
-      </Link>
-    </div>
-  );
-}
-
 export default function BroadbandPage() {
   return (
-    <div className="flex flex-col min-h-[200vh]">
-      <Header />
-      <main className="flex-grow">
-        {/* Hero Section */}
-        <section className="bg-navy text-off-white py-16">
-          <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Home Internet</h1>
-            <p className="text-lg text-navy-light max-w-2xl mx-auto">
-              High-speed fiber broadband with routers included. Unlimited data, no contracts.
-            </p>
-          </div>
-        </section>
-
-        {/* Speed Comparison */}
-        <section className="bg-off-white py-16">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-navy mb-4">Lightning Fast Speeds</h2>
-              <p className="text-navy-light max-w-2xl mx-auto">
-                Experience seamless streaming, gaming, and video calls with our ultra-fast fiber connection
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-              <div className="bg-white rounded-lg p-6 text-center shadow-sm">
-                <Download className="h-8 w-8 text-teal mx-auto mb-3" />
-                <div className="text-2xl font-bold text-navy mb-1">50 Mbps</div>
-                <div className="text-navy-light text-sm">Download</div>
-              </div>
-              <div className="bg-white rounded-lg p-6 text-center shadow-sm">
-                <Upload className="h-8 w-8 text-teal mx-auto mb-3" />
-                <div className="text-2xl font-bold text-navy mb-1">10 Mbps</div>
-                <div className="text-navy-light text-sm">Upload</div>
-              </div>
-              <div className="bg-white rounded-lg p-6 text-center shadow-sm">
-                <Cloud className="h-8 w-8 text-teal mx-auto mb-3" />
-                <div className="text-2xl font-bold text-navy mb-1">Unlimited</div>
-                <div className="text-navy-light text-sm">Data</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Plans Section */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-navy mb-4">Available Plans</h2>
-              <p className="text-navy-light max-w-2xl mx-auto">
-                All plans include a free router and professional installation
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {broadbandPlans.map((plan, index) => (
-                <PlanCard key={index} plan={plan} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Installation Section */}
-        <section className="py-16 bg-teal/10">
-          <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-3xl font-bold text-navy mb-6">Simple Installation</h2>
-              <p className="text-navy-light mb-8">
-                Our certified technicians will install your router and set up your Wi-Fi network
-                in just one appointment.
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white rounded-lg p-6 shadow-sm">
-                  <div className="text-teal text-2xl font-bold mb-2">1</div>
-                  <h3 className="font-semibold text-navy mb-2">Schedule</h3>
-                  <p className="text-navy-light text-sm">Choose a convenient time</p>
-                </div>
-                <div className="bg-white rounded-lg p-6 shadow-sm">
-                  <div className="text-teal text-2xl font-bold mb-2">2</div>
-                  <h3 className="font-semibold text-navy mb-2">Install</h3>
-                  <p className="text-navy-light text-sm">We arrive and set up</p>
-                </div>
-                <div className="bg-white rounded-lg p-6 shadow-sm">
-                  <div className="text-teal text-2xl font-bold mb-2">3</div>
-                  <h3 className="font-semibold text-navy mb-2">Connect</h3>
-                  <p className="text-navy-light text-sm">Test and go live</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Coverage Checker CTA */}
-        <section className="py-16 bg-navy text-off-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-4">Check Coverage in Your Area</h2>
-            <p className="text-navy-light max-w-2xl mx-auto mb-8">
-              See if fiber broadband is available at your location
-            </p>
-            <Link
-              href="/coverage"
-              className="px-8 py-4 rounded-md font-semibold text-navy"
-              style={{ backgroundColor: "var(--color-teal)" }}
-            >
+    <SiteShell>
+      <PageHero
+        eyebrow="Home Internet"
+        title="High-speed fiber built for calm, connected homes"
+        description="Unlimited monthly data, low latency for video meetings and gaming, and Wi-Fi 6 / 6E gateway options across four clear tiers."
+        breadcrumbs={[{ label: "Broadband" }]}
+        actions={
+          <>
+            <ButtonLink href="#plans" variant="primary">
+              Compare Fiber Tiers
+            </ButtonLink>
+            <ButtonLink href="/coverage?service=fiber" variant="outline-dark">
               Check Coverage
-            </Link>
+            </ButtonLink>
+          </>
+        }
+        aside={
+          <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/15 shadow-[var(--shadow-hero)] bg-navy-light">
+            <Image
+              src="/images/broadband-home.jpg"
+              alt="Sunlit modern home desk with minimalist white fiber Wi-Fi router"
+              fill
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              className="object-cover"
+            />
           </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+        }
+      />
+
+      {/* Performance Summary */}
+      <section className="py-12 sm:py-16 bg-white border-b border-slate-mist/70">
+        <Container>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+            {[
+              {
+                icon: Download,
+                metric: "Up to 1 Gbps",
+                label: "Peak download tier",
+                detail: "Scale from 50 Mbps to Gigabit as household needs grow.",
+              },
+              {
+                icon: Upload,
+                metric: "Up to 500 Mbps",
+                label: "Peak upload tier",
+                detail: "Reliable upstream speed for cloud backups and HD calls.",
+              },
+              {
+                icon: Wifi,
+                metric: "Wi-Fi 6 / 6E",
+                label: "Modern gateways",
+                detail: "Dual-band, Wi-Fi 6, or mesh-ready options paired by tier.",
+              },
+            ].map((item) => (
+              <Card key={item.label} variant="muted" className="p-6 flex items-start gap-4">
+                <div className="h-11 w-11 rounded-xl bg-white border border-slate-mist text-teal-dark flex items-center justify-center shrink-0">
+                  <item.icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="text-xl font-bold text-navy tabular-nums">{item.metric}</p>
+                  <p className="text-sm font-medium text-navy mt-0.5">{item.label}</p>
+                  <p className="text-xs text-slate-text mt-1 leading-relaxed">{item.detail}</p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Plans Grid */}
+      <section id="plans" className="py-16 sm:py-20 bg-off-white border-b border-slate-mist/70 scroll-mt-20">
+        <Container>
+          <SectionHeading
+            eyebrow="Home Fiber Tiers"
+            title="Straightforward monthly broadband packages"
+            description="Every plan includes unlimited monthly data and a compatible wireless gateway. Illustrative MUR pricing shown."
+          />
+
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {broadbandPlans.map((plan) => (
+              <PricingCard key={plan.id} plan={plan} />
+            ))}
+          </div>
+
+          <Card className="mt-10 p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-start gap-3.5">
+              <div className="h-11 w-11 rounded-xl bg-teal-soft text-teal-dark flex items-center justify-center shrink-0">
+                <Router className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-base font-semibold text-navy">
+                  Need dedicated symmetrical bandwidth or static IPs?
+                </h3>
+                <p className="text-sm text-slate-text mt-1">
+                  Explore our SME and Enterprise fiber circuits with tailored SLA planning.
+                </p>
+              </div>
+            </div>
+            <ButtonLink href="/business" variant="secondary" size="sm">
+              Business Fiber
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </ButtonLink>
+          </Card>
+        </Container>
+      </section>
+
+      {/* Installation Process */}
+      <section className="py-16 sm:py-20 bg-white">
+        <Container>
+          <SectionHeading
+            eyebrow="Simple Onboarding"
+            title="From coverage check to live Wi-Fi"
+            description="A transparent three-step setup designed to minimize downtime."
+          />
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+            {steps.map((item) => (
+              <Card key={item.step} className="p-6 sm:p-7">
+                <p className="text-xs font-bold tracking-[0.14em] text-teal-dark mb-3 tabular-nums">
+                  STEP {item.step}
+                </p>
+                <h3 className="text-lg font-semibold text-navy mb-2">{item.title}</h3>
+                <p className="text-sm text-slate-text leading-relaxed">
+                  {item.description}
+                </p>
+              </Card>
+            ))}
+          </div>
+
+          <div className="mt-10 rounded-3xl bg-navy-deep text-white p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div>
+              <h2 className="text-2xl font-bold tracking-tight">
+                See if fiber reaches your district
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-text-on-dark">
+                <li className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-teal-bright" aria-hidden="true" />
+                  9 Mauritius districts
+                </li>
+                <li className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4 text-teal-bright" aria-hidden="true" />
+                  FTTH &amp; fixed wireless notes
+                </li>
+              </ul>
+            </div>
+            <ButtonLink href="/coverage" variant="primary" size="lg">
+              Open Coverage Checker
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+    </SiteShell>
   );
 }

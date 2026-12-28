@@ -1,231 +1,201 @@
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import Link from "next/link";
-import { Router, Cloud, Server, Shield, Users, BarChart3 } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import {
+  ArrowRight,
+  BarChart3,
+  Cloud,
+  Network,
+  Server,
+  Shield,
+  Users,
+} from "lucide-react";
+import SiteShell from "@/components/SiteShell";
+import PageHero from "@/components/ui/PageHero";
+import Container from "@/components/ui/Container";
+import SectionHeading from "@/components/ui/SectionHeading";
+import PricingCard from "@/components/ui/PricingCard";
+import Card from "@/components/ui/Card";
+import { ButtonLink } from "@/components/ui/Button";
+import { businessPackages } from "@/lib/plans";
 
-export const metadata = {
-  title: "Business Solutions - Sairflex Telecom",
-  description: "Enterprise connectivity, cloud solutions, and dedicated business services. Leased lines, SIP trunking, and SME packages.",
+export const metadata: Metadata = {
+  title: "Business & Enterprise Solutions",
+  description:
+    "Dedicated fiber circuits, SIP voice, managed security, colocation, and tailored connectivity packages for SMEs and enterprises.",
 };
 
-interface ServiceCard {
-  icon: React.ElementType;
-  title: string;
-  description: string;
-  href: string;
-}
-
-const businessServices: ServiceCard[] = [
+const solutions = [
   {
-    icon: Router,
-    title: "Leased Lines",
-    description: "Dedicated fiber connections with guaranteed bandwidth for your business operations.",
-    href: "/business/leased-lines",
+    id: "leased-lines",
+    icon: Network,
+    title: "Dedicated Leased Lines",
+    description:
+      "Uncontended fiber circuits with symmetrical speed profiles and optional dual-path redundancy for critical operations.",
+    highlights: ["100 Mbps to 10 Gbps options", "Static IPv4 / IPv6 allocations", "Bespoke SLA scoping"],
   },
   {
-    icon: Cloud,
-    title: "Cloud Solutions",
-    description: "Secure cloud hosting, storage, and collaboration tools tailored for businesses.",
-    href: "/business/cloud",
-  },
-  {
-    icon: Server,
-    title: "Data Center Services",
-    description: "Co-location and managed hosting solutions with 99.9% uptime guarantee.",
-    href: "/business/datacenter",
-  },
-  {
-    icon: Shield,
-    title: "Security Solutions",
-    description: "Firewalls, DDoS protection, and cybersecurity services for enterprise networks.",
-    href: "/business/security",
-  },
-  {
+    id: "collaboration",
     icon: Users,
-    title: "Team Collaboration",
-    description: "Unified communications with VoIP, video conferencing, and team messaging.",
-    href: "/business/collaboration",
+    title: "Unified Voice & Collaboration",
+    description:
+      "Cloud PBX, SIP trunking, and multi-extension office calling designed to simplify hybrid work.",
+    highlights: ["Scalable seat counts", "Number porting readiness", "Auto-attendant routing"],
   },
   {
+    id: "security",
+    icon: Shield,
+    title: "Managed Network Security",
+    description:
+      "Perimeter firewall policies, DDoS mitigation integration, and segmented VLAN architecture for distributed teams.",
+    highlights: ["Site-to-site VPN design", "Guest Wi-Fi isolation", "Proactive outage escalation"],
+  },
+  {
+    id: "cloud",
+    icon: Cloud,
+    title: "Cloud Interconnects",
+    description:
+      "Low-latency routing links between office campuses, backup environments, and regional cloud workloads.",
+    highlights: ["Private VLAN handoffs", "Bandwidth burst planning", "Migration consultation"],
+  },
+  {
+    id: "datacenter",
+    icon: Server,
+    title: "Hosting & Colocation",
+    description:
+      "Structured cabinet scoping and managed infrastructure support tailored to compliance and uptime objectives.",
+    highlights: ["Redundant power planning", "Cross-connect readiness", "Remote hands scoping"],
+  },
+  {
+    id: "custom",
     icon: BarChart3,
-    title: "Custom Solutions",
-    description: "Tailored telecom packages built to meet your specific business requirements.",
-    href: "/contact",
+    title: "Multi-Site Architecture",
+    description:
+      "Consolidated billing and centralized monitoring across retail branches, clinics, schools, and logistics hubs.",
+    highlights: ["Single commercial contract", "Unified invoice reporting", "Phased rollout support"],
   },
 ];
 
 export default function BusinessPage() {
   return (
-    <div className="flex flex-col min-h-[200vh]">
-      <Header />
-      <main className="flex-grow">
-        {/* Hero Section */}
-        <section className="bg-navy text-off-white py-16">
-          <div className="container mx-auto px-4 text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Business Solutions</h1>
-            <p className="text-lg text-navy-light max-w-2xl mx-auto">
-              Enterprise connectivity, cloud, and dedicated business services that power your business forward.
-            </p>
+    <SiteShell>
+      <PageHero
+        eyebrow="Enterprise Connectivity"
+        title="Infrastructure engineered around business continuity"
+        description="Dedicated fiber, unified voice, and security architecture tailored for SMEs and multi-site organizations in Mauritius."
+        breadcrumbs={[{ label: "Business" }]}
+        actions={
+          <>
+            <ButtonLink href="#packages" variant="primary">
+              View SME Packages
+            </ButtonLink>
+            <ButtonLink href="/contact-us?service=business" variant="outline-dark">
+              Request Consultation
+            </ButtonLink>
+          </>
+        }
+        aside={
+          <div className="relative aspect-[16/10] overflow-hidden rounded-3xl border border-white/15 shadow-[var(--shadow-hero)] bg-navy-light">
+            <Image
+              src="/images/business-enterprise.jpg"
+              alt="Clean geometric steel and glass enterprise headquarters atrium"
+              fill
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              className="object-cover"
+            />
           </div>
-        </section>
+        }
+      />
 
-        {/* Service Overview */}
-        <section className="py-16 bg-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold text-navy mb-4">Our Business Services</h2>
-              <p className="text-navy-light max-w-2xl mx-auto">
-                From basic connectivity to enterprise-grade solutions, we have everything your business needs
-              </p>
-            </div>
+      {/* Capabilities Grid */}
+      <section className="py-16 sm:py-20 bg-white border-b border-slate-mist/70">
+        <Container>
+          <SectionHeading
+            align="left"
+            eyebrow="Solutions Catalog"
+            title="Core capabilities for growing organizations"
+            description="Every engagement starts with a site feasibility check and clear service scope — no generic off-the-shelf locks."
+          />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {businessServices.map((service, index) => {
-                const Icon = service.icon;
-                return (
-                  <Link
-                    key={index}
-                    href={service.href}
-                    className="group bg-navy-light border border-slate-mist rounded-lg p-6 hover:shadow-lg transition-shadow"
-                  >
-                    <div className="mb-4 flex items-center">
-                      <div
-                        className="p-3 rounded-full flex-shrink-0"
-                        style={{
-                          backgroundColor: "var(--color-teal)",
-                        }}
-                      >
-                        <Icon
-                          className="h-6 w-6"
-                          style={{ color: "var(--color-off-white)" }}
-                        />
-                      </div>
-                    </div>
-                    <h3 className="text-xl font-semibold text-navy mb-2">
-                      {service.title}
-                    </h3>
-                    <p className="text-navy-light text-sm">{service.description}</p>
-                    <div className="mt-4 text-teal font-medium text-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                      Learn more →
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {solutions.map((item) => (
+              <Card key={item.id} interactive className="p-6 flex flex-col scroll-mt-24">
+                <div className="h-11 w-11 rounded-xl bg-navy text-white flex items-center justify-center mb-4">
+                  <item.icon className="h-5 w-5 text-teal-bright" aria-hidden="true" />
+                </div>
+                <h3 className="text-lg font-semibold text-navy mb-2">{item.title}</h3>
+                <p className="text-sm text-slate-text leading-relaxed flex-1">
+                  {item.description}
+                </p>
+                <ul className="mt-4 pt-4 border-t border-slate-mist space-y-1.5 text-xs text-slate-text">
+                  {item.highlights.map((h) => (
+                    <li key={h} className="flex items-center gap-2">
+                      <span className="h-1.5 w-1.5 rounded-full bg-teal shrink-0" aria-hidden="true" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+                <ButtonLink
+                  href={`/contact-us?service=${item.id}`}
+                  variant="ghost"
+                  size="sm"
+                  className="mt-4 w-fit px-0 hover:bg-transparent text-teal-dark hover:text-navy"
+                >
+                  Discuss {item.title.toLowerCase()}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </ButtonLink>
+              </Card>
+            ))}
           </div>
-        </section>
+        </Container>
+      </section>
 
-        {/* Featured Solutions */}
-        <section className="py-16 bg-off-white">
-          <div className="container mx-auto px-4">
-            <h2 className="text-3xl font-bold text-navy text-center mb-12">Featured Solutions</h2>
+      {/* SME Packages */}
+      <section id="packages" className="py-16 sm:py-20 bg-off-white border-b border-slate-mist/70 scroll-mt-20">
+        <Container>
+          <SectionHeading
+            eyebrow="Indicative Packages"
+            title="Starting tiers for SMEs and enterprises"
+            description="Illustrative baseline pricing in MUR. Final proposals reflect exact site distance, redundancy, and SLA targets."
+          />
 
-            {/* SME Packages */}
-            <div className="mb-16">
-              <h3 className="text-2xl font-semibold text-navy mb-6">SME Packages</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-mist">
-                  <h4 className="text-lg font-semibold text-navy mb-3">Starter Business</h4>
-                  <ul className="text-navy-light text-sm space-y-2 mb-4">
-                    <li>✓ 50 Mbps dedicated fiber</li>
-                    <li>✓ 5 static IPs</li>
-                    <li>✓ VoIP 10 extension bundle</li>
-                    <li>✓ Business hours support</li>
-                  </ul>
-                  <div className="text-navy font-bold mb-4">₦15,000/month</div>
-                  <Link
-                    href="/contact"
-                    className="block text-center py-2 rounded-md text-white font-medium"
-                    style={{ backgroundColor: "var(--color-teal)" }}
-                  >
-                    Get a Quote
-                  </Link>
-                </div>
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {businessPackages.map((pkg) => (
+              <PricingCard key={pkg.id} plan={pkg} />
+            ))}
+          </div>
+        </Container>
+      </section>
 
-                <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-mist">
-                  <h4 className="text-lg font-semibold text-navy mb-3">Growth Business</h4>
-                  <ul className="text-navy-light text-sm space-y-2 mb-4">
-                    <li>✓ 200 Mbps dedicated fiber</li>
-                    <li>✓ 10 static IPs</li>
-                    <li>✓ VoIP 25 extension bundle</li>
-                    <li>✓ 24/7 support</li>
-                    <li>✓ Security package included</li>
-                  </ul>
-                  <div className="text-navy font-bold mb-4">₦35,000/month</div>
-                  <Link
-                    href="/contact"
-                    className="block text-center py-2 rounded-md text-white font-medium"
-                    style={{ backgroundColor: "var(--color-navy)" }}
-                  >
-                    Get a Quote
-                  </Link>
-                </div>
-
-                <div className="bg-white rounded-lg p-6 shadow-sm border border-slate-mist">
-                  <h4 className="text-lg font-semibold text-navy mb-3">Enterprise</h4>
-                  <ul className="text-navy-light text-sm space-y-2 mb-4">
-                    <li>✓ 1 Gbps dedicated fiber</li>
-                    <li>✓ Unlimited static IPs</li>
-                    <li>✓ Unlimited VoIP extensions</li>
-                    <li>✓ Premium 24/7 support</li>
-                    <li>✓ Full security suite</li>
-                    <li>✓ SLA guarantee</li>
-                  </ul>
-                  <div className="text-navy font-bold mb-4">Custom Pricing</div>
-                  <Link
-                    href="/contact"
-                    className="block text-center py-2 rounded-md text-white font-medium"
-                    style={{ backgroundColor: "var(--color-teal)" }}
-                  >
-                    Contact Us
-                  </Link>
-                </div>
+      {/* Consultation Process */}
+      <section className="py-16 sm:py-20 bg-white">
+        <Container>
+          <div className="rounded-3xl bg-navy-deep text-white p-8 sm:p-10 lg:p-12 border border-white/10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-bright mb-3">
+                  Enterprise Scoping
+                </p>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                  Share your site list and bandwidth goals for a tailored quote
+                </h2>
+                <p className="mt-3 text-sm sm:text-base text-text-on-dark leading-relaxed max-w-xl">
+                  Our inquiry workflow captures your target district, seat count,
+                  and failover priorities so a technical advisor can respond with
+                  realistic options rather than guesswork.
+                </p>
               </div>
-            </div>
-
-            {/* Testimonials */}
-            <div className="bg-navy text-off-white rounded-lg p-8">
-              <div className="text-center mb-8">
-                <h3 className="text-2xl font-bold mb-4">What Our Business Clients Say</h3>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-navy-light/20 rounded-lg p-6">
-                  <p className="text-navy-light mb-4">
-                    "Sairflex's business fiber has transformed our operations. The reliability and speed
-                    have allowed us to scale seamlessly."
-                  </p>
-                  <div className="text-sm font-semibold">— Tech Solutions Ltd</div>
-                </div>
-                <div className="bg-navy-light/20 rounded-lg p-6">
-                  <p className="text-navy-light mb-4">
-                    "Their VoIP solution and unified communications platform saved us thousands in
-                    infrastructure costs while improving our productivity."
-                  </p>
-                  <div className="text-sm font-semibold">— Global Trade Corp</div>
-                </div>
+              <div className="lg:col-span-5 flex flex-col sm:flex-row lg:justify-end gap-3">
+                <ButtonLink href="/contact-us?service=business" variant="primary" size="lg">
+                  Contact Business Team
+                </ButtonLink>
+                <ButtonLink href="/coverage" variant="outline-dark" size="lg">
+                  View Districts
+                </ButtonLink>
               </div>
             </div>
           </div>
-        </section>
-
-        {/* CTA Section */}
-        <section className="py-16 bg-navy text-off-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-navy-light max-w-2xl mx-auto mb-8">
-              Contact our business solutions team for a personalized consultation and quote.
-            </p>
-            <Link
-              href="/contact"
-              className="px-8 py-4 rounded-md font-semibold text-navy"
-              style={{ backgroundColor: "var(--color-teal)" }}
-            >
-              Contact Business Team
-            </Link>
-          </div>
-        </section>
-      </main>
-      <Footer />
-    </div>
+        </Container>
+      </section>
+    </SiteShell>
   );
 }

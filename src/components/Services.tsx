@@ -1,128 +1,96 @@
-/**
- * Sairflex Telecom Services Section
- * Overview of core services with icons and brief descriptions
- */
-
-import Link from "next/link";
 import {
-  Smartphone,
-  Router,
+  Building2,
   CreditCard,
-  User,
-  HelpCircle,
-  Shield,
+  Headphones,
+  MapPin,
+  Router,
+  Smartphone,
+  UserCog,
 } from "lucide-react";
+import Container from "./ui/Container";
+import SectionHeading from "./ui/SectionHeading";
+import ServiceCard from "./ui/ServiceCard";
 
-interface ServiceCard {
-  icon: React.ElementType;
-  title: string;
-  description: string;
-  href: string;
-  primary?: boolean;
-}
-
-const services: ServiceCard[] = [
+const services = [
   {
     icon: Smartphone,
-    title: "Mobile Plans",
+    title: "Mobile Plans & Bundles",
     description:
-      "Prepaid & postpaid plans with 4G/5G data bundles. Flexible plans for every need.",
+      "Prepaid packs, monthly postpaid tiers, and one-off data boosts designed around how you actually use mobile data.",
     href: "/mobile",
-    primary: true,
+    accent: "teal" as const,
+    linkLabel: "View mobile plans",
   },
   {
     icon: Router,
-    title: "Home Internet",
+    title: "Fiber Broadband",
     description:
-      "High-speed fiber broadband with routers included. Unlimited data, no contracts.",
+      "Consistent low-latency internet from 50 Mbps to 1 Gbps with modern Wi-Fi gateways and clear installation steps.",
     href: "/broadband",
+    accent: "navy" as const,
+    linkLabel: "Explore broadband",
+  },
+  {
+    icon: Building2,
+    title: "Business Solutions",
+    description:
+      "Dedicated circuits, static IP subnets, cloud VoIP extensions, and multi-site architecture consultations.",
+    href: "/business",
+    accent: "teal" as const,
+    linkLabel: "Business packages",
+  },
+  {
+    icon: MapPin,
+    title: "Coverage Explorer",
+    description:
+      "Inspect indicative 4G LTE, 5G-ready, and FTTH broadband availability across all nine districts of Mauritius.",
+    href: "/coverage",
+    accent: "coral" as const,
+    linkLabel: "Check coverage",
   },
   {
     icon: CreditCard,
     title: "Online Top-Up",
     description:
-      "Quick and secure recharge for your mobile account. Pay with card or mobile money.",
+      "Structured recharge flow for prepaid credit and data add-ons with instant amount selection and clear summaries.",
     href: "/topup",
+    accent: "navy" as const,
+    linkLabel: "Open top-up",
   },
   {
-    icon: User,
-    title: "Self-Care Account",
+    icon: UserCog,
+    title: "Self-Care Portal",
     description:
-      "Manage your plan, view bills, and track usage online. 24/7 access to your account.",
+      "Preview account details, usage breakdowns, itemized invoices, and notification controls in a clean dashboard.",
     href: "/portal",
-  },
-  {
-    icon: Shield,
-    title: "Customer Support",
-    description:
-      "Contact our team anytime. Live chat, phone, and email support available.",
-    href: "/support",
-  },
-  {
-    icon: HelpCircle,
-    title: "Coverage Checker",
-    description:
-      "Check network coverage in your area before signing up. Know what you're getting.",
-    href: "/coverage",
+    accent: "teal" as const,
+    linkLabel: "Preview portal",
   },
 ];
 
 export default function Services() {
   return (
-    <section className="py-16 bg-white">
-      <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-navy mb-4">Our Services</h2>
-          <p className="text-navy-light max-w-2xl mx-auto">
-            Choose from our range of telecom solutions designed to keep you
-            connected and productive.
-          </p>
+    <section className="py-16 sm:py-20 lg:py-24 bg-white border-b border-slate-mist/70">
+      <Container>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <SectionHeading
+            align="left"
+            eyebrow="Core Services"
+            title="Everything needed to stay connected"
+            description="Purpose-built telecom tools for individuals, households, and growing enterprises — without hidden jargon."
+          />
+          <div className="inline-flex items-center gap-2 text-sm text-slate-text bg-surface-muted px-4 py-2.5 rounded-xl border border-slate-mist shrink-0">
+            <Headphones className="h-4 w-4 text-teal-dark" aria-hidden="true" />
+            <span>Need guidance? Visit our Support Center</span>
+          </div>
         </div>
 
-        {/* Service Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service, index) => {
-            const Icon = service.icon;
-            const isPrimary = service.primary;
-
-            return (
-              <Link
-                key={index}
-                href={service.href}
-                className="group bg-navy-light border border-slate-mist rounded-lg p-6 hover:shadow-lg transition-shadow"
-              >
-                <div className="mb-4 flex items-center">
-                  <div
-                    className="p-3 rounded-full flex-shrink-0"
-                    style={{
-                      backgroundColor: isPrimary
-                        ? "var(--color-teal)"
-                        : "var(--color-slate-mist)",
-                    }}
-                  >
-                    <Icon
-                      className="h-6 w-6"
-                      style={{
-                        color: isPrimary
-                          ? "var(--color-off-white)"
-                          : "var(--color-navy)",
-                      }}
-                    />
-                  </div>
-                </div>
-                <h3 className="text-xl font-semibold text-navy mb-2">
-                  {service.title}
-                </h3>
-                <p className="text-navy-light text-sm">{service.description}</p>
-                <div className="mt-4 text-teal font-medium text-sm opacity-0 group-hover:opacity-100 transition-opacity">
-                  Learn more →
-                </div>
-              </Link>
-            );
-          })}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {services.map((service) => (
+            <ServiceCard key={service.href} {...service} />
+          ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }
