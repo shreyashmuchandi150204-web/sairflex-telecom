@@ -96,8 +96,10 @@ export async function resolveCustomerId(msisdn: string): Promise<CrmCustomer> {
 
   if (typeof window !== "undefined") {
     try {
+      const { raw: _omitRaw, ...safeProfile } = first;
+      void _omitRaw;
       window.sessionStorage.setItem("customerId", first.customerId);
-      window.sessionStorage.setItem("customerProfile", JSON.stringify(first));
+      window.sessionStorage.setItem("customerProfile", JSON.stringify(safeProfile));
     } catch {
       // ignore storage errors
     }

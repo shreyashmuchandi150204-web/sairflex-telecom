@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CreditCard,
@@ -51,8 +51,6 @@ export default function PortalShell({
 }: PortalShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const isDemoQuery = searchParams?.get("demo") === "1";
 
   const [openAtPath, setOpenAtPath] = useState<string | null>(null);
   const sidebarOpen = openAtPath === pathname;
@@ -127,7 +125,7 @@ export default function PortalShell({
               {displayMsisdn}
             </p>
             <p className="text-xs text-text-on-dark truncate">
-              {session.authenticated ? "Authenticated Session" : isDemoQuery ? "Offline Demo Mode" : "Guest Preview"}
+              {session.authenticated ? "Authenticated Session" : "Authentication Required"}
             </p>
           </div>
         </div>
@@ -139,7 +137,7 @@ export default function PortalShell({
           return (
             <Link
               key={item.href}
-              href={isDemoQuery && !session.authenticated ? `${item.href}?demo=1` : item.href}
+              href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-[44px] ${
                 active
@@ -262,14 +260,12 @@ export default function PortalShell({
           )}
 
           {sessionLoaded && !session.authenticated && !sessionExpiredMsg && (
-            <DemoNotice title={isDemoQuery ? "Offline Demo Mode" : "Not Signed In"}>
-              {isDemoQuery
-                ? "Viewing offline sample data. Live purchases, gifting, and ledger queries require signing in."
-                : "You are not signed in. "}{" "}
-              <Link href="/login" className="font-semibold underline">
+            <DemoNotice title="Authentication Required">
+              You are not signed in.{" "}
+              <Link href={`/login?next=${encodeURIComponent(pathname)}`} className="font-semibold underline">
                 Sign in with OTP or MPIN
               </Link>{" "}
-              to connect to live Teletok customer APIs.
+              to load your live Teletok customer data.
             </DemoNotice>
           )}
 

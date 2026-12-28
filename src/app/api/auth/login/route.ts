@@ -4,6 +4,7 @@ import {
   MSISDN_COOKIE_NAME,
   resolveUpstreamUrl,
 } from "@/lib/server/teletok-config";
+import { checkRateLimit } from "@/lib/server/security";
 
 function extractToken(payload: unknown): string | null {
   if (!payload || typeof payload !== "object") return null;
@@ -25,6 +26,18 @@ function extractToken(payload: unknown): string | null {
     }
   }
   return null;
+}
+
+function getClientIp(req: NextRequest): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0]?.trim() || "unknown";
+  return req.headers.get("x-real-ip") || "unknown";
+}
+
+function isHttpsRequest(req: NextRequest): boolean {
+  if (req.nextUrl.protocol === "https:") return true;
+  const proto = req.headers.get("x-forwarded-proto");
+  return proto?.split(",")[0]?.trim().toLowerCase() === "https";
 }
 
 export async function POST(req: NextRequest) {
@@ -49,6 +62,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { success: false, message: "Mobile number (MSISDN) is required." },
       { status: 400 }
+    );
+  }
+
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`login:${ip}:${username}`, 10, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: "RATE_LIMITED",
+        message: "Too many login attempts. Please wait a moment and try again.",
+      },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
     );
   }
 
@@ -133,7 +159,7 @@ export async function POST(req: NextRequest) {
       msisdn: username,
     });
 
-    const secure = process.env.NODE_ENV === "production";
+    const secure = process.env.NODE_ENV === "production" && isHttpsRequest(req);
     res.cookies.set(JWT_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",

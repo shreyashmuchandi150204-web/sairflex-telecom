@@ -3,17 +3,32 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getMerchantConfig,
   JWT_COOKIE_NAME,
+  MSISDN_COOKIE_NAME,
   resolveUpstreamUrl,
 } from "@/lib/server/teletok-config";
+import { checkRateLimit } from "@/lib/server/security";
 
 export async function POST(req: NextRequest) {
   const cookieStore = await cookies();
   const jwt = cookieStore.get(JWT_COOKIE_NAME)?.value;
+  const sessionMsisdn = cookieStore.get(MSISDN_COOKIE_NAME)?.value;
 
-  if (!jwt) {
+  if (!jwt || !sessionMsisdn) {
     return NextResponse.json(
       { success: false, message: "Customer session expired or missing. Please sign in again." },
       { status: 401 }
+    );
+  }
+
+  const rl = checkRateLimit(`merchant:${sessionMsisdn}`, 5, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: "RATE_LIMITED",
+        message: "Too many payment requests. Reconcile transaction history before retrying.",
+      },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
     );
   }
 

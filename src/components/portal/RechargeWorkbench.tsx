@@ -427,6 +427,10 @@ export default function RechargeWorkbench() {
       )}
 
       {/* Subscriber Context Summary Bar */}
+      <div className="rounded-xl border border-amber-200 bg-warning-soft px-4 py-3 text-xs text-amber-950">
+        <strong>Currency Model Notice:</strong> Public marketing pages display Nauru retail estimates in <strong>AUD</strong>, whereas the Teletok backend catalog and mobile-money examples return backend transaction currencies (such as <strong>NZD</strong>). Backend prices are displayed verbatim without silent currency conversion until AUD settlement is confirmed.
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4">
           <p className="text-xs text-text-muted">Logged-in MSISDN</p>

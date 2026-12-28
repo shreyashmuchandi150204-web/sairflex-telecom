@@ -174,19 +174,19 @@ export default function Home() {
           <div className="mt-12 rounded-3xl bg-gradient-to-br from-navy to-navy-deep p-8 sm:p-10 lg:p-12 text-white border border-white/10 shadow-[var(--shadow-elevated)] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="max-w-xl">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-teal-bright mb-2">
-                Ready to inspect the platform?
+                Ready to manage your connection?
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                Preview the self-service portal or speak with our team
+                Sign in to the Customer Portal or speak with our team
               </h2>
               <p className="mt-2.5 text-sm sm:text-base text-text-on-dark">
-                Explore interactive usage summaries, billing statements, and
-                account settings in our labeled demonstration portal.
+                Check subscriber balances, activate Mobility bundles, redeem
+                vouchers, and review your ledger online.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-              <ButtonLink href="/portal" variant="primary" size="lg">
-                Open Demo Portal
+              <ButtonLink href="/login" variant="primary" size="lg">
+                Customer Portal Sign In
               </ButtonLink>
               <ButtonLink href="/contact-us" variant="outline-dark" size="lg">
                 Contact Us

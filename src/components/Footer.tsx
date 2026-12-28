@@ -15,8 +15,8 @@ export default function Footer() {
               {siteConfig.tagline}
             </p>
             <p className="text-xs text-text-on-dark/75 leading-relaxed max-w-xs">
-              Platform preview: plans, coverage indicators, and portal data are
-              illustrative and awaiting live backend integration.
+              Public marketing prices in AUD are illustrative; authenticated
+              Customer Portal transactions reflect Teletok backend contracts.
             </p>
           </div>
 

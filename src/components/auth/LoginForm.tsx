@@ -2,30 +2,36 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
+  Info,
   KeyRound,
   Lock,
   Smartphone,
 } from "lucide-react";
 import Card from "@/components/ui/Card";
 import FormField, { inputBaseClasses } from "@/components/ui/FormField";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import {
   generateOtp,
   loginWithMpin,
   loginWithOtp,
 } from "@/lib/api/authApi";
 import { extractErrorMessage } from "@/lib/api/client";
+import { sanitizeNextPath } from "@/lib/server/security";
 
 type AuthMode = "otp" | "mpin";
 
 export default function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextRaw = searchParams?.get("next");
+  const redirectTo = sanitizeNextPath(nextRaw, "/portal/dashboard");
+
   const [mode, setMode] = useState<AuthMode>("otp");
   const [msisdn, setMsisdn] = useState("");
   const [otp, setOtp] = useState("");
@@ -94,7 +100,7 @@ export default function LoginForm() {
         await loginWithMpin(cleanMsisdn, mpin.trim());
         setMpin("");
       }
-      router.push("/portal/dashboard");
+      router.push(redirectTo);
       router.refresh();
     } catch (err) {
       setError(extractErrorMessage(err, "Sign-in failed. Check your credentials and try again."));
@@ -111,6 +117,16 @@ export default function LoginForm() {
           Sign in with your mobile number (MSISDN) using a one-time OTP or your login MPIN.
         </p>
       </div>
+
+      {nextRaw && (
+        <div
+          role="status"
+          className="mb-5 rounded-xl border border-amber-200 bg-warning-soft px-4 py-3 text-xs text-amber-950 flex items-start gap-2.5"
+        >
+          <Info className="h-4 w-4 text-warning shrink-0 mt-0.5" aria-hidden="true" />
+          <span>Please sign in to access the protected Customer Portal.</span>
+        </div>
+      )}
 
       {/* Mode Switcher */}
       <div
@@ -173,7 +189,7 @@ export default function LoginForm() {
                 autoComplete="username"
                 value={msisdn}
                 onChange={(e) => setMsisdn(e.target.value)}
-                placeholder="e.g., 6421000000"
+                placeholder="e.g., 6745550100"
                 className={`${inputBaseClasses} pl-10 tabular-nums`}
               />
             </div>
@@ -272,30 +288,20 @@ export default function LoginForm() {
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={submitting}
-            className="flex-1"
-          >
-            {submitting
-              ? "Signing in..."
-              : mode === "otp"
-                ? "Sign In with OTP"
-                : "Sign In with MPIN"}
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
-          <ButtonLink
-            href="/portal/dashboard?demo=1"
-            variant="outline"
-            size="lg"
-            className="flex-1"
-          >
-            Offline Demo Preview
-          </ButtonLink>
-        </div>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={submitting}
+          className="w-full"
+        >
+          {submitting
+            ? "Signing in..."
+            : mode === "otp"
+              ? "Sign In with OTP"
+              : "Sign In with MPIN"}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Button>
       </form>
 
       <p className="mt-7 pt-5 border-t border-slate-mist text-sm text-center text-slate-text">

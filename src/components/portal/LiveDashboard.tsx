@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -29,13 +28,8 @@ import type {
   PackCatalogDetail,
   SubscriberProfile,
 } from "@/lib/api/types";
-import { DEMO_PORTAL_SNAPSHOT } from "@/lib/services/demo-service";
-import { formatMur } from "@/lib/plans";
 
 export default function LiveDashboard() {
-  const searchParams = useSearchParams();
-  const isDemo = searchParams?.get("demo") === "1";
-
   const [loading, setLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -116,52 +110,6 @@ export default function LiveDashboard() {
     return <LoadingState label="Loading subscriber profile, active packs, wallet, and ledger..." />;
   }
 
-  // Offline Demo Fallback ONLY when explicitly requested via ?demo=1
-  if (!authenticated && isDemo) {
-    const { usage, subscriptions, recentActivity } = DEMO_PORTAL_SNAPSHOT;
-    const dataPct = Math.round((usage.dataUsedGb / usage.dataLimitGb) * 100);
-    return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card className="p-5">
-            <p className="text-xs text-text-muted">Mobile Data (Demo)</p>
-            <p className="text-2xl font-bold text-navy mt-1 tabular-nums">
-              {usage.dataUsedGb} / {usage.dataLimitGb} GB
-            </p>
-            <div className="mt-3 h-2 rounded-full bg-surface-muted overflow-hidden">
-              <div className="h-full rounded-full bg-teal" style={{ width: `${dataPct}%` }} />
-            </div>
-          </Card>
-          <Card className="p-5">
-            <p className="text-xs text-text-muted">Active Services (Demo)</p>
-            <p className="text-2xl font-bold text-navy mt-1 tabular-nums">{subscriptions.length}</p>
-          </Card>
-          <Card variant="navy" className="p-5 sm:col-span-2 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs text-text-on-dark">Connect to Live Teletok APIs</p>
-              <p className="text-lg font-bold text-white mt-0.5">Sign in with OTP or MPIN</p>
-            </div>
-            <ButtonLink href="/login" variant="primary" size="sm">
-              Sign In
-            </ButtonLink>
-          </Card>
-        </div>
-
-        <Card className="p-6">
-          <h2 className="text-base font-semibold text-navy mb-4">Sample Activity (Offline Preview)</h2>
-          <div className="space-y-2 text-sm">
-            {recentActivity.map((item) => (
-              <div key={item.id} className="flex justify-between py-2 border-b border-slate-mist/60 last:border-0">
-                <span>{item.description}</span>
-                <span className="font-semibold tabular-nums">{formatMur(item.chargeMur)}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-    );
-  }
-
   if (!authenticated) {
     return (
       <Card className="p-8 sm:p-10 text-center space-y-4">
@@ -171,11 +119,8 @@ export default function LiveDashboard() {
           Authenticate with OTP or MPIN to view real subscriber balances, active packs, mobile-money wallet status, and ledger movements.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/login" variant="primary">
+          <ButtonLink href="/login?next=/portal/dashboard" variant="primary">
             Sign In with OTP / MPIN
-          </ButtonLink>
-          <ButtonLink href="/portal/dashboard?demo=1" variant="outline">
-            Offline UI Preview
           </ButtonLink>
         </div>
       </Card>
@@ -220,7 +165,9 @@ export default function LiveDashboard() {
             <BarChart3 className="h-4 w-4 text-teal-dark" aria-hidden="true" />
           </div>
           <p className="text-2xl font-bold text-navy tabular-nums">
-            {primaryWallet?.currency || "NZD"} {(primaryWallet?.balance ?? 0).toFixed(2)}
+            {primaryWallet
+              ? `${primaryWallet.currency || "Backend"} ${(primaryWallet.balance ?? 0).toFixed(2)}`
+              : "Unavailable"}
           </p>
           <p className="text-xs text-slate-text mt-1">
             {primaryWallet?.name || "Primary subscriber wallet"}

@@ -10,8 +10,8 @@
     "rootDir": "."
   },
   "include": [
-    "tests/teletok-api.test.ts",
+    "tests/**/*.ts",
     "src/lib/api/**/*.ts",
-    "src/lib/server/teletok-config.ts"
+    "src/lib/server/**/*.ts"
   ]
 }

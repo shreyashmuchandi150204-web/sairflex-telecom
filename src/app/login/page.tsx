@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { BarChart3, CreditCard, ShieldCheck, Smartphone } from "lucide-react";
 import SiteShell from "@/components/SiteShell";
 import PageHero from "@/components/ui/PageHero";
 import Container from "@/components/ui/Container";
 import Card from "@/components/ui/Card";
 import LoginForm from "@/components/auth/LoginForm";
+import { LoadingState } from "@/components/ui/StateViews";
 
 export const metadata: Metadata = {
   title: "Customer Login",
   description:
-    "Sign in to the SairFlex Telecom self-service customer portal or explore the interactive demo dashboard.",
+    "Sign in to the SairFlex Telecom self-service customer portal using OTP or MPIN.",
 };
 
 export default function LoginPage() {
@@ -18,7 +20,7 @@ export default function LoginPage() {
       <PageHero
         eyebrow="Customer Portal"
         title="Manage every connection from one dashboard"
-        description="Sign in to inspect balances, monitor data consumption, review invoices, and adjust account preferences."
+        description="Sign in with your MSISDN (OTP or MPIN) to manage Mobility bundles, FWA plans, vouchers, wallet gifting, and transaction ledgers."
         breadcrumbs={[{ label: "Login" }]}
       />
 
@@ -26,7 +28,9 @@ export default function LoginPage() {
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7">
-              <LoginForm />
+              <Suspense fallback={<LoadingState label="Loading sign-in form..." />}>
+                <LoginForm />
+              </Suspense>
             </div>
 
             <div className="lg:col-span-5 space-y-4">
@@ -36,23 +40,23 @@ export default function LoginPage() {
               {[
                 {
                   icon: BarChart3,
-                  title: "Usage Summaries",
-                  text: "Track mobile data, voice minutes, and SMS consumption across billing cycles.",
-                },
-                {
-                  icon: CreditCard,
-                  title: "Invoices & Billing",
-                  text: "Preview itemized statements, download summaries, and manage payment channels.",
+                  title: "Subscriber Balances & Packs",
+                  text: "Inspect active Mobility packs, allowance buckets, and mobile-money wallet balances.",
                 },
                 {
                   icon: Smartphone,
-                  title: "Plan Management",
-                  text: "Review active mobile and home fiber subscriptions alongside upcoming renewals.",
+                  title: "Mobility & FWA Plans",
+                  text: "Activate SIM-compatible Mobility bundles with live order tracking or pay for FWA plans.",
+                },
+                {
+                  icon: CreditCard,
+                  title: "Ledgers & Payment History",
+                  text: "View separated ABMF subscriber ledger entries and mobile-money transactions.",
                 },
                 {
                   icon: ShieldCheck,
-                  title: "Security & Alerts",
-                  text: "Configure usage thresholds, notification preferences, and PIN/2FA options.",
+                  title: "Wallet Security PIN",
+                  text: "Enroll or update your 4–6 digit mobile-money transaction PIN safely.",
                 },
               ].map((item) => (
                 <Card key={item.title} className="p-5 flex items-start gap-4">

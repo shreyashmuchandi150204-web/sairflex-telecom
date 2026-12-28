@@ -9,12 +9,14 @@ export async function getSimByImsi(imsi: string): Promise<SimInventoryRecord> {
     `/api/proxy/inventory/inv/api/sims/imsi/${encodeURIComponent(imsi.trim())}`
   );
 
-  const inner: Record<string, unknown> =
+  const dataLayer: Record<string, unknown> =
     res.data && typeof res.data === "object"
       ? (res.data as Record<string, unknown>)
-      : res.sim && typeof res.sim === "object"
-        ? (res.sim as Record<string, unknown>)
-        : res;
+      : res;
+  const inner: Record<string, unknown> =
+    dataLayer.sim && typeof dataLayer.sim === "object"
+      ? (dataLayer.sim as Record<string, unknown>)
+      : dataLayer;
 
   const resolvedImsi =
     typeof inner.imsi === "string" && inner.imsi.trim()
