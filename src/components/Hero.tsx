@@ -12,7 +12,7 @@ const capabilityHighlights = [
   {
     icon: ShieldCheck,
     label: "Transparent Billing",
-    detail: "Clear MUR pricing with spend-control alerts",
+    detail: "Clear AUD pricing with spend-control alerts",
   },
   {
     icon: Globe2,
@@ -45,7 +45,7 @@ export default function Hero() {
         <div className="max-w-2xl animate-fade-up">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-medium text-teal-bright mb-6 backdrop-blur-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden="true" />
-            <span>Connectivity Platform · Mauritius</span>
+            <span>Connectivity Platform · Nauru</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.03em] leading-[1.07] text-white">

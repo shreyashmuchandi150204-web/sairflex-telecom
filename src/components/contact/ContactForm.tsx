@@ -127,7 +127,7 @@ export default function ContactForm() {
           <FormField
             id="contact-phone"
             label="Phone Number"
-            hint="Optional · e.g., +230 5000 0000"
+            hint="Optional · e.g., +674 555 0100"
             error={errors.phone}
           >
             <input
@@ -138,7 +138,7 @@ export default function ContactForm() {
               onChange={(e) => setPhone(e.target.value)}
               aria-invalid={Boolean(errors.phone)}
               aria-describedby={errors.phone ? "contact-phone-error" : "contact-phone-hint"}
-              placeholder="+230 5000 0000"
+              placeholder="+674 555 0100"
               className={inputBaseClasses}
             />
           </FormField>

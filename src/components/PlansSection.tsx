@@ -59,7 +59,7 @@ export default function PlansSection() {
       <Container>
         <SectionHeading
           eyebrow="Transparent Pricing"
-          title="Flexible plans in MUR for every connection"
+          title="Flexible plans in AUD for every connection"
           description="Switch categories to compare prepaid flexibility, monthly postpaid control, one-off data passes, and home fiber speeds."
         />
 
@@ -106,7 +106,7 @@ export default function PlansSection() {
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border border-slate-mist bg-white px-5 py-4">
           <p className="text-xs sm:text-sm text-slate-text text-center sm:text-left">
-            Illustrative MUR pricing shown for planning and demonstration. Final
+            Illustrative AUD pricing shown for planning and demonstration. Final
             tariffs, taxes, and contract terms will be confirmed prior to activation.
           </p>
           <ButtonLink href={current.href} variant="outline" size="sm">

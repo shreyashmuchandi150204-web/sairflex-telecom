@@ -12,7 +12,7 @@ const sections = [
   },
   {
     heading: "2. How We Use Information",
-    body: "Collected information is used strictly to provision mobile and broadband services, process billing, communicate service updates, protect network integrity, prevent fraud, and satisfy applicable regulatory obligations in Mauritius.",
+    body: "Collected information is used strictly to provision mobile and broadband services, process billing, communicate service updates, protect network integrity, prevent fraud, and satisfy applicable regulatory obligations in the Republic of Nauru.",
   },
   {
     heading: "3. Security & Access Controls",

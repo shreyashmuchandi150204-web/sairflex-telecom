@@ -11,11 +11,11 @@ const sections = [
   },
   {
     heading: "2. Account Eligibility & Security",
-    body: "Account holders must meet the legal age requirement to enter telecommunications contracts in Mauritius and are responsible for safeguarding account passwords, PIN codes, and linked devices.",
+    body: "Account holders must meet the legal age requirement to enter telecommunications contracts in the Republic of Nauru and are responsible for safeguarding account passwords, PIN codes, and linked devices.",
   },
   {
     heading: "3. Pricing, Billing & Taxes",
-    body: "All prices shown on this preview website are illustrative MUR figures. Final tariffs, applicable taxes, billing cycles, and payment methods will be confirmed prior to live service activation.",
+    body: "All prices shown on this preview website are illustrative AUD figures. Final tariffs, applicable taxes, billing cycles, and payment methods will be confirmed prior to live service activation.",
   },
   {
     heading: "4. Service Availability & Maintenance",
@@ -31,7 +31,7 @@ const sections = [
   },
   {
     heading: "7. Governing Law",
-    body: "These terms are governed by the laws of the Republic of Mauritius. Any disputes will fall under the jurisdiction of the courts of Port Louis.",
+    body: "These terms are governed by the laws of the Republic of Nauru. Any disputes will fall under the jurisdiction of the courts of Nauru.",
   },
 ];
 

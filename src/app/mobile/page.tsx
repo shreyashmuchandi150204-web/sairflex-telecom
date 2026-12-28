@@ -22,7 +22,7 @@ export default function MobilePage() {
       <PageHero
         eyebrow="Mobile Connectivity"
         title="Flexible mobile plans for every routine"
-        description="Pick a contract-free prepaid pack, predictable monthly postpaid plan, or stackable data pass — all priced transparently in MUR."
+        description="Pick a contract-free prepaid pack, predictable monthly postpaid plan, or stackable data pass — all priced transparently in AUD."
         breadcrumbs={[{ label: "Mobile" }]}
         actions={
           <>
@@ -46,7 +46,7 @@ export default function MobilePage() {
               </div>
             </div>
             <p className="text-sm text-text-on-dark leading-relaxed">
-              Urban corridors in Port Louis and Plaines Wilhems are prioritized
+              Urban corridors in Yaren and Aiwo are prioritized
               for 5G-ready capacity while 4G LTE anchors regional coverage.
             </p>
             <Link
@@ -109,7 +109,7 @@ export default function MobilePage() {
             ))}
           </div>
           <p className="mt-6 text-xs text-text-muted">
-            Note: All MUR prices shown are illustrative until final production tariffs are connected.
+            Note: All AUD prices shown are illustrative until final production tariffs are connected.
           </p>
         </Container>
       </section>

@@ -1,206 +1,189 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { CheckCircle2, CreditCard, MapPin, Save, Smartphone, ShieldCheck } from "lucide-react";
-import { DEMO_PORTAL_SNAPSHOT } from "@/lib/services/demo-service";
+import { useCallback, useEffect, useState } from "react";
+import { Cpu, RefreshCw, ShieldCheck, Smartphone, User } from "lucide-react";
 import Card from "@/components/ui/Card";
-import FormField, { inputBaseClasses } from "@/components/ui/FormField";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/StateViews";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { ErrorState, LoadingState } from "@/components/ui/StateViews";
+import { getSession } from "@/lib/api/authApi";
+import { extractErrorMessage } from "@/lib/api/client";
+import { resolveCustomerId } from "@/lib/api/crmApi";
+import { getSimByImsi } from "@/lib/api/inventoryApi";
+import { getSubscriberProfile } from "@/lib/api/mobilityApi";
+import type {
+  CrmCustomer,
+  SimInventoryRecord,
+  SubscriberProfile,
+} from "@/lib/api/types";
 
 export default function AccountManager() {
-  const { profile: initial, paymentMethods } = DEMO_PORTAL_SNAPSHOT;
-  const [firstName, setFirstName] = useState(initial.firstName);
-  const [lastName, setLastName] = useState(initial.lastName);
-  const [email, setEmail] = useState(initial.email);
-  const [district, setDistrict] = useState(initial.addressDistrict);
-  const [postalCode, setPostalCode] = useState(initial.postalCode);
+  const [loading, setLoading] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
-  function handleSave(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  const [customer, setCustomer] = useState<CrmCustomer | null>(null);
+  const [profile, setProfile] = useState<SubscriberProfile | null>(null);
+  const [sim, setSim] = useState<SimInventoryRecord | null>(null);
+
+  const loadAccount = useCallback(async () => {
+    setLoading(true);
     setError(null);
-    setNotice(null);
+    try {
+      const session = await getSession();
+      if (!session.authenticated || !session.msisdn) {
+        setAuthenticated(false);
+        setLoading(false);
+        return;
+      }
+      setAuthenticated(true);
 
-    if (firstName.trim().length < 2 || lastName.trim().length < 2) {
-      setError("First and last name must each be at least 2 characters.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError("Please enter a valid email address.");
-      return;
-    }
+      const [custRes, profRes] = await Promise.allSettled([
+        resolveCustomerId(session.msisdn),
+        getSubscriberProfile(session.msisdn),
+      ]);
 
-    setNotice(
-      "Changes validated for this browser session only. Connect PATCH /api/portal/profile to save updates permanently."
+      if (custRes.status === "fulfilled") setCustomer(custRes.value);
+      if (profRes.status === "fulfilled") {
+        setProfile(profRes.value);
+        if (profRes.value.imsi) {
+          await getSimByImsi(profRes.value.imsi)
+            .then(setSim)
+            .catch(() => {});
+        }
+      }
+      if (custRes.status === "rejected" && profRes.status === "rejected") {
+        setError(extractErrorMessage(custRes.reason, "Unable to load account details."));
+      }
+    } catch (err) {
+      setError(extractErrorMessage(err, "Unable to load account details."));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => {
+      void loadAccount();
+    }, 0);
+    return () => clearTimeout(id);
+  }, [loadAccount]);
+
+  if (loading) {
+    return <LoadingState label="Loading CRM customer record, subscriber IMSI, and SIM inventory..." />;
+  }
+
+  if (!authenticated) {
+    return (
+      <Card className="p-8 text-center space-y-4">
+        <User className="h-10 w-10 text-teal-dark mx-auto" aria-hidden="true" />
+        <h2 className="text-xl font-bold text-navy">Sign in to view account details</h2>
+        <p className="text-sm text-slate-text max-w-md mx-auto">
+          CRM Customer ID, ABMF subscriber profile, and SIM inventory details require an authenticated customer session.
+        </p>
+        <div className="flex justify-center">
+          <ButtonLink href="/login" variant="primary">
+            Sign In with OTP / MPIN
+          </ButtonLink>
+        </div>
+      </Card>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {error && (
+        <ErrorState
+          title="Unable to resolve account details"
+          description={error}
+          onRetry={loadAccount}
+        />
+      )}
+
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" onClick={loadAccount}>
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          Refresh Account
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 flex items-start gap-3.5">
           <div className="h-10 w-10 rounded-xl bg-teal-soft text-teal-dark flex items-center justify-center shrink-0">
             <Smartphone className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs text-text-muted">Primary Number (Sample)</p>
-            <p className="text-sm font-bold text-navy mt-0.5 tabular-nums">{initial.mobileNumber}</p>
+            <p className="text-xs text-text-muted">MSISDN</p>
+            <p className="text-sm font-bold text-navy mt-0.5 tabular-nums">
+              {profile?.msisdn || customer?.msisdn || "—"}
+            </p>
           </div>
         </Card>
+
         <Card className="p-5 flex items-start gap-3.5">
-          <div className="h-10 w-10 rounded-xl bg-success-soft text-success flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-xl bg-surface-muted text-navy flex items-center justify-center shrink-0">
+            <User className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <p className="text-xs text-text-muted">CRM Customer ID</p>
+            <p className="text-sm font-bold text-navy mt-0.5 tabular-nums">
+              {customer?.customerId || "Unresolved"}
+            </p>
+          </div>
+        </Card>
+
+        <Card className="p-5 flex items-start gap-3.5">
+          <div className="h-10 w-10 rounded-xl bg-surface-muted text-navy flex items-center justify-center shrink-0">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs text-text-muted">Account Status</p>
-            <p className="text-sm font-bold text-navy mt-0.5">{initial.status} · {initial.accountType}</p>
+            <p className="text-xs text-text-muted">ABMF Subscriber ID</p>
+            <p className="text-sm font-bold text-navy mt-0.5 tabular-nums">
+              {profile?.subscriberId ?? "Unresolved"}
+            </p>
           </div>
         </Card>
+
         <Card className="p-5 flex items-start gap-3.5">
-          <div className="h-10 w-10 rounded-xl bg-surface-muted text-navy flex items-center justify-center shrink-0">
-            <MapPin className="h-5 w-5" aria-hidden="true" />
+          <div className="h-10 w-10 rounded-xl bg-teal-soft text-teal-dark flex items-center justify-center shrink-0">
+            <Cpu className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-xs text-text-muted">Service District</p>
-            <p className="text-sm font-bold text-navy mt-0.5">{district}</p>
+            <p className="text-xs text-text-muted">SIM Service Type</p>
+            <p className="text-sm font-bold text-navy mt-0.5">
+              {sim?.serviceType || profile?.serviceType || "STANDARD"}
+            </p>
           </div>
         </Card>
       </div>
 
       <Card className="p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-navy mb-1">Profile Information</h2>
-        <p className="text-sm text-slate-text mb-6">
-          Update contact fields locally to test form validation and layout behavior.
-        </p>
-
-        <form onSubmit={handleSave} noValidate className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField id="acct-first" label="First Name" required>
-              <input
-                id="acct-first"
-                type="text"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className={inputBaseClasses}
-              />
-            </FormField>
-            <FormField id="acct-last" label="Last Name" required>
-              <input
-                id="acct-last"
-                type="text"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className={inputBaseClasses}
-              />
-            </FormField>
+        <h2 className="text-lg font-semibold text-navy mb-4">Resolved Identity &amp; SIM Inventory</h2>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div className="rounded-xl border border-slate-mist bg-off-white p-4">
+            <dt className="text-xs text-text-muted">Customer Name (CRM)</dt>
+            <dd className="font-semibold text-navy mt-1">
+              {[customer?.firstName, customer?.lastName].filter(Boolean).join(" ") || "—"}
+            </dd>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField id="acct-email" label="Email Address" required>
-              <input
-                id="acct-email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={inputBaseClasses}
-              />
-            </FormField>
-            <FormField
-              id="acct-mobile"
-              label="Assigned Mobile Number"
-              hint="Managed by carrier provisioning backend."
-            >
-              <input
-                id="acct-mobile"
-                type="tel"
-                value={initial.mobileNumber}
-                readOnly
-                disabled
-                className={inputBaseClasses}
-              />
-            </FormField>
+          <div className="rounded-xl border border-slate-mist bg-off-white p-4">
+            <dt className="text-xs text-text-muted">Customer Email (CRM)</dt>
+            <dd className="font-semibold text-navy mt-1 break-all">
+              {customer?.email || "—"}
+            </dd>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField id="acct-district" label="District">
-              <input
-                id="acct-district"
-                type="text"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className={inputBaseClasses}
-              />
-            </FormField>
-            <FormField id="acct-postal" label="Postal Code">
-              <input
-                id="acct-postal"
-                type="text"
-                value={postalCode}
-                onChange={(e) => setPostalCode(e.target.value)}
-                className={`${inputBaseClasses} tabular-nums`}
-              />
-            </FormField>
+          <div className="rounded-xl border border-slate-mist bg-off-white p-4">
+            <dt className="text-xs text-text-muted">Resolved IMSI</dt>
+            <dd className="font-semibold text-navy mt-1 tabular-nums">
+              {sim?.imsi || profile?.imsi || "—"}
+            </dd>
           </div>
-
-          {error && (
-            <p role="alert" className="text-sm font-medium text-error bg-error-soft border border-red-200 rounded-xl px-4 py-3">
-              {error}
-            </p>
-          )}
-          {notice && (
-            <div role="status" className="rounded-xl border border-teal/40 bg-teal-soft px-4 py-3 text-sm text-navy flex items-start gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-teal-dark shrink-0 mt-0.5" aria-hidden="true" />
-              <p>{notice}</p>
-            </div>
-          )}
-
-          <Button type="submit" variant="primary">
-            <Save className="h-4 w-4" aria-hidden="true" />
-            Validate Changes
-          </Button>
-        </form>
-      </Card>
-
-      <Card className="p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div>
-            <h2 className="text-lg font-semibold text-navy">Linked Payment Channels (Placeholders)</h2>
-            <p className="text-sm text-slate-text">
-              Connect a PCI-compliant payment processor to enable live saved cards or mandates.
-            </p>
+          <div className="rounded-xl border border-slate-mist bg-off-white p-4">
+            <dt className="text-xs text-text-muted">Inventory ICCID</dt>
+            <dd className="font-semibold text-navy mt-1 tabular-nums">
+              {sim?.iccid || "—"}
+            </dd>
           </div>
-        </div>
-
-        {paymentMethods.length === 0 ? (
-          <EmptyState
-            title="No payment methods configured"
-            description="Add a card or bank mandate once the payment backend is enabled."
-          />
-        ) : (
-          <div className="space-y-3">
-            {paymentMethods.map((pm) => (
-              <div
-                key={pm.id}
-                className="rounded-xl border border-slate-mist bg-off-white p-4 flex flex-wrap items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-white border border-slate-mist text-teal-dark flex items-center justify-center shrink-0">
-                    <CreditCard className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-navy">{pm.label}</p>
-                    <p className="text-xs text-text-muted tabular-nums">{pm.maskedDetail}</p>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-warning-soft text-amber-900 border border-amber-200">
-                  Not Connected
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        </dl>
       </Card>
     </div>
   );

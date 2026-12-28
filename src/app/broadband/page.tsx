@@ -113,7 +113,7 @@ export default function BroadbandPage() {
           <SectionHeading
             eyebrow="Home Fiber Tiers"
             title="Straightforward monthly broadband packages"
-            description="Every plan includes unlimited monthly data and a compatible wireless gateway. Illustrative MUR pricing shown."
+            description="Every plan includes unlimited monthly data and a compatible wireless gateway. Illustrative AUD pricing shown."
           />
 
           <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
@@ -174,7 +174,7 @@ export default function BroadbandPage() {
               <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm text-text-on-dark">
                 <li className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-teal-bright" aria-hidden="true" />
-                  9 Mauritius districts
+                  14 Nauru districts
                 </li>
                 <li className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-teal-bright" aria-hidden="true" />

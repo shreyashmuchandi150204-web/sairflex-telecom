@@ -4,11 +4,13 @@ import { useState, type FormEvent } from "react";
 import { Bell, CheckCircle2, Globe2, Save, Shield } from "lucide-react";
 import { DEMO_PORTAL_SNAPSHOT } from "@/lib/services/demo-service";
 import type { NotificationPrefs } from "@/lib/services/types";
+import { setTransactionPin } from "@/lib/api/walletApi";
+import { extractErrorMessage } from "@/lib/api/client";
 import Card from "@/components/ui/Card";
 import FormField, { inputBaseClasses } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
 
-type SettingsSection = "notifications" | "security" | "region";
+type SettingsSection = "security" | "notifications" | "region";
 
 function ToggleRow({
   id,
@@ -52,10 +54,15 @@ function ToggleRow({
 }
 
 export default function SettingsManager() {
-  const [section, setSection] = useState<SettingsSection>("notifications");
+  const [section, setSection] = useState<SettingsSection>("security");
   const [prefs, setPrefs] = useState<NotificationPrefs>(DEMO_PORTAL_SNAPSHOT.preferences);
+
+  // Wallet Transaction PIN state
+  const [pinMode, setPinMode] = useState<"enroll" | "change">("enroll");
   const [pinCurrent, setPinCurrent] = useState("");
   const [pinNext, setPinNext] = useState("");
+  const [pinBusy, setPinBusy] = useState(false);
+
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,28 +70,47 @@ export default function SettingsManager() {
     e.preventDefault();
     setError(null);
     setNotice(
-      "Preferences updated in session state only. Connect PATCH /api/portal/preferences to persist across logins."
+      "Display preferences updated in browser session. No backend preferences endpoint is documented in the Teletok guide."
     );
   }
 
-  function handlePinUpdate(e: FormEvent<HTMLFormElement>) {
+  async function handlePinUpdate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (pinBusy) return;
     setError(null);
     setNotice(null);
-    if (!/^\d{4,6}$/.test(pinCurrent) || !/^\d{4,6}$/.test(pinNext)) {
-      setError("Both PIN fields must contain 4 to 6 digits.");
-      return;
+
+    if (pinMode === "enroll") {
+      if (!/^\d{6}$/.test(pinNext.trim())) {
+        setError("First-time transaction PIN enrollment requires a 6-digit numeric PIN.");
+        return;
+      }
+    } else {
+      if (!/^\d{4,6}$/.test(pinCurrent.trim()) || !/^\d{4,6}$/.test(pinNext.trim())) {
+        setError("Current and new transaction PINs must be 4 to 6 digits.");
+        return;
+      }
     }
-    setPinCurrent("");
-    setPinNext("");
-    setNotice(
-      "PIN format validated locally. Connect your Auth API to update security credentials safely."
-    );
+
+    setPinBusy(true);
+    try {
+      const res = await setTransactionPin({
+        pin: pinNext.trim(),
+        currentPin: pinMode === "change" ? pinCurrent.trim() : undefined,
+      });
+      setPinCurrent("");
+      setPinNext("");
+      setNotice(res.message);
+    } catch (err) {
+      setError(extractErrorMessage(err, "Unable to update wallet transaction PIN."));
+    } finally {
+      setPinBusy(false);
+    }
   }
 
   const tabs: Array<{ id: SettingsSection; label: string; icon: typeof Bell }> = [
+    { id: "security", label: "Transaction PIN", icon: Shield },
     { id: "notifications", label: "Notifications", icon: Bell },
-    { id: "security", label: "Security & PIN", icon: Shield },
     { id: "region", label: "Language & Region", icon: Globe2 },
   ];
 
@@ -119,11 +145,93 @@ export default function SettingsManager() {
       </Card>
 
       <div className="lg:col-span-9 space-y-6">
+        {section === "security" && (
+          <Card className="p-6 sm:p-8 space-y-6">
+            <div>
+              <h2 className="text-lg font-semibold text-navy mb-1">
+                Wallet Transaction PIN
+              </h2>
+              <p className="text-sm text-slate-text">
+                Calls <code className="font-mono text-xs bg-surface-muted px-1 py-0.5 rounded">PUT /api/proxy/mmoney/mmoney/api/v1/security/pin</code>.
+                This wallet transaction PIN is separate from your login MPIN and voucher PIN.
+              </p>
+            </div>
+
+            <div className="inline-flex rounded-xl bg-surface-muted p-1 border border-slate-mist">
+              <button
+                type="button"
+                onClick={() => {
+                  setPinMode("enroll");
+                  setError(null);
+                  setNotice(null);
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  pinMode === "enroll" ? "bg-white text-navy shadow-xs" : "text-slate-text"
+                }`}
+              >
+                First-Time Enrollment (6-digit)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPinMode("change");
+                  setError(null);
+                  setNotice(null);
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  pinMode === "change" ? "bg-white text-navy shadow-xs" : "text-slate-text"
+                }`}
+              >
+                Change Existing PIN
+              </button>
+            </div>
+
+            <form onSubmit={handlePinUpdate} noValidate className="space-y-4 max-w-md">
+              {pinMode === "change" && (
+                <FormField id="pin-current" label="Current Transaction PIN" required hint="4–6 digits">
+                  <input
+                    id="pin-current"
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={pinCurrent}
+                    onChange={(e) => setPinCurrent(e.target.value)}
+                    placeholder="••••••"
+                    className={`${inputBaseClasses} tabular-nums`}
+                  />
+                </FormField>
+              )}
+
+              <FormField
+                id="pin-next"
+                label={pinMode === "enroll" ? "New 6-Digit Transaction PIN" : "New Transaction PIN"}
+                required
+                hint={pinMode === "enroll" ? "Must be 6 digits" : "4–6 digits"}
+              >
+                <input
+                  id="pin-next"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pinNext}
+                  onChange={(e) => setPinNext(e.target.value)}
+                  placeholder="••••••"
+                  className={`${inputBaseClasses} tabular-nums`}
+                />
+              </FormField>
+
+              <Button type="submit" variant="primary" disabled={pinBusy}>
+                {pinBusy ? "Updating PIN..." : pinMode === "enroll" ? "Set Transaction PIN" : "Change Transaction PIN"}
+              </Button>
+            </form>
+          </Card>
+        )}
+
         {section === "notifications" && (
           <Card className="p-6 sm:p-8">
             <h2 className="text-lg font-semibold text-navy mb-1">Notification Preferences</h2>
             <p className="text-sm text-slate-text mb-6">
-              Control alerts for data thresholds, invoices, and optional updates.
+              Session-only UI controls (no backend notification preferences endpoint documented).
             </p>
             <form onSubmit={savePreferences} className="space-y-3">
               <ToggleRow
@@ -147,20 +255,6 @@ export default function SettingsManager() {
                 checked={prefs.smsAlerts}
                 onChange={(v) => setPrefs((p) => ({ ...p, smsAlerts: v }))}
               />
-              <ToggleRow
-                id="pref-email"
-                label="Email Statement Summaries"
-                description="Receive monthly PDF links by email"
-                checked={prefs.emailUpdates}
-                onChange={(v) => setPrefs((p) => ({ ...p, emailUpdates: v }))}
-              />
-              <ToggleRow
-                id="pref-news"
-                label="Product Announcements"
-                description="Optional updates about new fiber corridors and offers"
-                checked={prefs.productNews}
-                onChange={(v) => setPrefs((p) => ({ ...p, productNews: v }))}
-              />
               <div className="pt-4">
                 <Button type="submit" variant="primary">
                   <Save className="h-4 w-4" aria-hidden="true" />
@@ -171,63 +265,11 @@ export default function SettingsManager() {
           </Card>
         )}
 
-        {section === "security" && (
-          <Card className="p-6 sm:p-8 space-y-6">
-            <div>
-              <h2 className="text-lg font-semibold text-navy mb-1">Security &amp; Verification</h2>
-              <p className="text-sm text-slate-text">
-                Two-factor authentication and PIN controls require a live identity backend.
-              </p>
-            </div>
-
-            <ToggleRow
-              id="pref-2fa"
-              label="Two-Factor Authentication (Placeholder)"
-              description="Require a verification code on new device logins once connected"
-              checked={prefs.twoFactorEnabled}
-              onChange={(v) => setPrefs((p) => ({ ...p, twoFactorEnabled: v }))}
-            />
-
-            <form onSubmit={handlePinUpdate} noValidate className="pt-4 border-t border-slate-mist space-y-4">
-              <h3 className="text-base font-semibold text-navy">Change Security PIN (Preview)</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormField id="pin-current" label="Current PIN" hint="4–6 digits">
-                  <input
-                    id="pin-current"
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={pinCurrent}
-                    onChange={(e) => setPinCurrent(e.target.value)}
-                    placeholder="••••"
-                    className={`${inputBaseClasses} tabular-nums`}
-                  />
-                </FormField>
-                <FormField id="pin-next" label="New PIN" hint="4–6 digits">
-                  <input
-                    id="pin-next"
-                    type="password"
-                    inputMode="numeric"
-                    maxLength={6}
-                    value={pinNext}
-                    onChange={(e) => setPinNext(e.target.value)}
-                    placeholder="••••"
-                    className={`${inputBaseClasses} tabular-nums`}
-                  />
-                </FormField>
-              </div>
-              <Button type="submit" variant="secondary">
-                Validate PIN Change
-              </Button>
-            </form>
-          </Card>
-        )}
-
         {section === "region" && (
           <Card className="p-6 sm:p-8">
             <h2 className="text-lg font-semibold text-navy mb-1">Language &amp; Region</h2>
             <p className="text-sm text-slate-text mb-6">
-              Select display preferences for future localized portal views.
+              Session-only display preferences.
             </p>
             <form onSubmit={savePreferences} className="space-y-5 max-w-md">
               <FormField id="lang-select" label="Preferred Language">
@@ -245,18 +287,6 @@ export default function SettingsManager() {
                   <option value="en">English</option>
                   <option value="fr">Français</option>
                   <option value="ta">தமிழ்</option>
-                </select>
-              </FormField>
-
-              <FormField id="tz-select" label="Time Zone">
-                <select
-                  id="tz-select"
-                  value={prefs.timezone}
-                  onChange={(e) => setPrefs((p) => ({ ...p, timezone: e.target.value }))}
-                  className={inputBaseClasses}
-                >
-                  <option value="Indian/Mauritius (UTC+4)">Mauritius (UTC+4)</option>
-                  <option value="UTC">UTC</option>
                 </select>
               </FormField>
 

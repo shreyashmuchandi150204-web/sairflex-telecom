@@ -2,25 +2,35 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   CreditCard,
+  Gift,
+  Home,
   LayoutDashboard,
+  LogOut,
   Menu,
+  ReceiptText,
   Settings,
   Smartphone,
   User,
   X,
-  Home,
+  Zap,
 } from "lucide-react";
 import Logo from "@/components/ui/Logo";
+import { Button } from "@/components/ui/Button";
 import { DemoNotice } from "@/components/ui/StateViews";
-import { DEMO_PORTAL_SNAPSHOT } from "@/lib/services/demo-service";
+import { getSession, logout } from "@/lib/api/authApi";
+import { onUnauthorized } from "@/lib/api/client";
+import type { ApiSession } from "@/lib/api/types";
 
 const navItems = [
   { label: "Overview", href: "/portal", icon: Home },
   { label: "Dashboard", href: "/portal/dashboard", icon: LayoutDashboard },
+  { label: "Recharge & Plans", href: "/portal/recharge", icon: Zap },
+  { label: "Gift & Voucher", href: "/portal/gift", icon: Gift },
+  { label: "Transactions", href: "/portal/transactions", icon: ReceiptText },
   { label: "Account Details", href: "/portal/account", icon: User },
   { label: "Billing & Invoices", href: "/portal/billing", icon: CreditCard },
   { label: "Settings", href: "/portal/settings", icon: Settings },
@@ -40,9 +50,40 @@ export default function PortalShell({
   children,
 }: PortalShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const isDemoQuery = searchParams?.get("demo") === "1";
+
   const [openAtPath, setOpenAtPath] = useState<string | null>(null);
   const sidebarOpen = openAtPath === pathname;
   const setSidebarOpen = (open: boolean) => setOpenAtPath(open ? pathname : null);
+
+  const [session, setSession] = useState<ApiSession>({
+    authenticated: false,
+    msisdn: null,
+  });
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+  const [sessionExpiredMsg, setSessionExpiredMsg] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getSession().then((s) => {
+      if (!active) return;
+      setSession(s);
+      setSessionLoaded(true);
+    });
+
+    const unsub = onUnauthorized(() => {
+      if (!active) return;
+      setSession({ authenticated: false, msisdn: null });
+      setSessionExpiredMsg(true);
+    });
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -53,7 +94,14 @@ export default function PortalShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [sidebarOpen]);
 
-  const { profile } = DEMO_PORTAL_SNAPSHOT;
+  async function handleSignOut() {
+    await logout();
+    setSession({ authenticated: false, msisdn: null });
+    router.push("/login");
+    router.refresh();
+  }
+
+  const displayMsisdn = session.authenticated && session.msisdn ? session.msisdn : "Not signed in";
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-navy-deep text-white">
@@ -72,15 +120,14 @@ export default function PortalShell({
       <div className="px-4 py-5 border-b border-white/10">
         <div className="rounded-xl bg-white/8 border border-white/10 p-3.5 flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-teal/20 text-teal-bright font-bold text-sm flex items-center justify-center shrink-0">
-            {profile.firstName[0]}
-            {profile.lastName[0]}
+            <Smartphone className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate">
-              {profile.firstName} {profile.lastName}
+            <p className="text-sm font-semibold text-white truncate tabular-nums">
+              {displayMsisdn}
             </p>
             <p className="text-xs text-text-on-dark truncate">
-              {profile.accountType} · Sample Profile
+              {session.authenticated ? "Authenticated Session" : isDemoQuery ? "Offline Demo Mode" : "Guest Preview"}
             </p>
           </div>
         </div>
@@ -92,7 +139,7 @@ export default function PortalShell({
           return (
             <Link
               key={item.href}
-              href={item.href}
+              href={isDemoQuery && !session.authenticated ? `${item.href}?demo=1` : item.href}
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-[44px] ${
                 active
@@ -108,13 +155,6 @@ export default function PortalShell({
 
         <div className="pt-4 mt-4 border-t border-white/10 space-y-1">
           <Link
-            href="/topup"
-            className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-text-on-dark hover:bg-white/8 hover:text-white transition-colors min-h-[44px]"
-          >
-            <Smartphone className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Quick Top-Up</span>
-          </Link>
-          <Link
             href="/"
             className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-text-on-dark hover:bg-white/8 hover:text-white transition-colors min-h-[44px]"
           >
@@ -125,21 +165,21 @@ export default function PortalShell({
       </nav>
 
       <div className="px-5 py-4 border-t border-white/10 text-[11px] text-text-on-dark/75 leading-relaxed">
-        Demo Portal · ID: <span className="tabular-nums">{profile.id}</span>
-        <br />
-        No live auth or billing connected.
+        {session.authenticated ? (
+          <span>Connected via Teletok BFF Proxy</span>
+        ) : (
+          <span>Sign in at /login for live Teletok APIs</span>
+        )}
       </div>
     </div>
   );
 
   return (
     <div className="min-h-screen flex bg-off-white">
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen border-r border-white/10">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer Overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
@@ -153,7 +193,6 @@ export default function PortalShell({
         </div>
       )}
 
-      {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-md border-b border-slate-mist px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
@@ -168,7 +207,7 @@ export default function PortalShell({
             </button>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-teal-dark leading-none">
-                Customer Portal · Demo
+                {session.authenticated ? "Customer Portal · Live Session" : "Customer Portal"}
               </p>
               <p className="text-sm font-semibold text-navy truncate mt-1">
                 {title}
@@ -183,12 +222,19 @@ export default function PortalShell({
             >
               Help Center
             </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center px-3 py-2 text-xs font-semibold text-navy rounded-lg border border-slate-mist hover:bg-surface-muted transition-colors"
-            >
-              Exit Preview
-            </Link>
+            {session.authenticated ? (
+              <Button variant="outline" size="sm" onClick={handleSignOut}>
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                Sign Out
+              </Button>
+            ) : (
+              <Link
+                href="/login"
+                className="inline-flex items-center px-3 py-2 text-xs font-semibold text-navy-deep bg-teal rounded-lg hover:bg-teal-bright transition-colors"
+              >
+                Sign In
+              </Link>
+            )}
           </div>
         </header>
 
@@ -205,11 +251,27 @@ export default function PortalShell({
             {actions && <div className="flex flex-wrap gap-2.5 shrink-0">{actions}</div>}
           </div>
 
-          <DemoNotice title="Sample Data Only">
-            Account balances, usage totals, invoices, and payment methods shown
-            here are illustrative placeholders. No live authentication, billing
-            backend, or payment processing is connected.
-          </DemoNotice>
+          {sessionExpiredMsg && (
+            <DemoNotice title="Session Expired">
+              Your customer JWT returned HTTP 401 Unauthorized.{" "}
+              <Link href="/login" className="font-semibold underline">
+                Sign in again
+              </Link>{" "}
+              to resume live operations.
+            </DemoNotice>
+          )}
+
+          {sessionLoaded && !session.authenticated && !sessionExpiredMsg && (
+            <DemoNotice title={isDemoQuery ? "Offline Demo Mode" : "Not Signed In"}>
+              {isDemoQuery
+                ? "Viewing offline sample data. Live purchases, gifting, and ledger queries require signing in."
+                : "You are not signed in. "}{" "}
+              <Link href="/login" className="font-semibold underline">
+                Sign in with OTP or MPIN
+              </Link>{" "}
+              to connect to live Teletok customer APIs.
+            </DemoNotice>
+          )}
 
           {children}
         </main>

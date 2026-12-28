@@ -106,7 +106,7 @@ export default function Home() {
               </h2>
               <p className="mt-4 text-base text-text-on-dark leading-relaxed">
                 Whether you run a single retail office or coordinate multiple sites
-                across Port Louis and Ebène, SairFlex packages dedicated fiber,
+                across Yaren and Aiwo, SairFlex packages dedicated fiber,
                 static IP subnets, cloud voice, and security options into a clear
                 proposal.
               </p>

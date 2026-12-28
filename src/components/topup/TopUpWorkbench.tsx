@@ -52,12 +52,12 @@ export default function TopUpWorkbench() {
     setStatusMessage(null);
 
     if (!/^[+\d\s]{7,16}$/.test(mobileNumber.trim())) {
-      setError("Enter a valid mobile number (e.g., +230 5000 0198) to preview your recharge.");
+      setError("Enter a valid mobile number (e.g., +674 555 0198) to preview your recharge.");
       return;
     }
 
     if (mode === "airtime" && (amount < 25 || amount > 5000)) {
-      setError("Custom airtime top-up amount must be between MUR 25 and MUR 5,000.");
+      setError("Custom airtime top-up amount must be between AUD 25 and AUD 5,000.");
       return;
     }
 
@@ -121,7 +121,7 @@ export default function TopUpWorkbench() {
               id="topup-mobile"
               label="SairFlex Mobile Number"
               required
-              hint="Format: +230 5000 0198"
+              hint="Format: +674 555 0198"
               error={error ?? undefined}
             >
               <div className="relative">
@@ -137,7 +137,7 @@ export default function TopUpWorkbench() {
                     setMobileNumber(e.target.value);
                     setError(null);
                   }}
-                  placeholder="+230 5000 0198"
+                  placeholder="+674 555 0198"
                   className={`${inputBaseClasses} pl-10 tabular-nums`}
                 />
               </div>
@@ -145,7 +145,7 @@ export default function TopUpWorkbench() {
 
             {mode === "airtime" ? (
               <div className="space-y-4">
-                <p className="text-sm font-medium text-navy">Select Amount (MUR)</p>
+                <p className="text-sm font-medium text-navy">Select Amount (AUD)</p>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                   {presetAmounts.map((val) => {
                     const selected = amount === val;
@@ -168,7 +168,7 @@ export default function TopUpWorkbench() {
                 </div>
                 <FormField
                   id="topup-custom"
-                  label="Or enter custom amount (MUR 25 – 5,000)"
+                  label="Or enter custom amount (AUD 25 – 5,000)"
                 >
                   <input
                     id="topup-custom"

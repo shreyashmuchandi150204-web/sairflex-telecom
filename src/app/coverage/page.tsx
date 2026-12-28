@@ -7,7 +7,7 @@ import CoverageExplorer from "@/components/coverage/CoverageExplorer";
 export const metadata: Metadata = {
   title: "Network Coverage",
   description:
-    "Explore indicative 4G LTE, 5G-ready mobile, and fiber broadband availability across all nine districts of Mauritius.",
+    "Explore indicative 4G LTE, 5G-ready mobile, and fiber broadband availability across all 14 districts of Nauru.",
 };
 
 export default function CoveragePage() {
@@ -15,7 +15,7 @@ export default function CoveragePage() {
     <SiteShell>
       <PageHero
         eyebrow="Coverage Explorer"
-        title="Check connectivity across Mauritius"
+        title="Check connectivity across Nauru"
         description="Search any district or town to inspect indicative 4G LTE, 5G-ready, and FTTH fiber readiness before selecting a plan."
         breadcrumbs={[{ label: "Coverage" }]}
       />

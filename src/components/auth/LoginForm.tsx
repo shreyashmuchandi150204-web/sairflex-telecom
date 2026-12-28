@@ -2,185 +2,301 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, EyeOff, Lock, Mail, CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Smartphone,
+} from "lucide-react";
 import Card from "@/components/ui/Card";
 import FormField, { inputBaseClasses } from "@/components/ui/FormField";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { DemoNotice } from "@/components/ui/StateViews";
+import {
+  generateOtp,
+  loginWithMpin,
+  loginWithOtp,
+} from "@/lib/api/authApi";
+import { extractErrorMessage } from "@/lib/api/client";
+
+type AuthMode = "otp" | "mpin";
 
 export default function LoginForm() {
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showReset, setShowReset] = useState(false);
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetMessage, setResetMessage] = useState<string | null>(null);
+  const router = useRouter();
+  const [mode, setMode] = useState<AuthMode>("otp");
+  const [msisdn, setMsisdn] = useState("");
+  const [otp, setOtp] = useState("");
+  const [mpin, setMpin] = useState("");
+  const [showMpin, setShowMpin] = useState(false);
+  const [otpRequested, setOtpRequested] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError(null);
-    setStatus(null);
-
-    if (!identifier.trim()) {
-      setError("Please enter your email address or mobile number.");
-      return;
-    }
-    if (password.length < 6) {
-      setError("Please enter a password of at least 6 characters.");
-      return;
-    }
-
-    setStatus(
-      "Input validated. No authentication backend is connected yet, so no session was created. Use the Preview Demo Portal button below to explore the customer dashboard."
-    );
+  function validateMsisdn(raw: string): boolean {
+    return /^\+?\d{6,16}$/.test(raw.trim().replace(/\s+/g, ""));
   }
 
-  function handleReset(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setResetMessage(null);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(resetEmail.trim())) {
-      setResetMessage("Please enter a valid email address.");
+  async function handleSendOtp() {
+    setError(null);
+    setInfo(null);
+    const clean = msisdn.trim().replace(/\s+/g, "");
+    if (!validateMsisdn(clean)) {
+      setError("Enter a valid mobile number (MSISDN, 6–16 digits) before requesting an OTP.");
       return;
     }
-    setResetMessage(
-      "Email format validated. Connect POST /api/auth/forgot-password to send real recovery links."
-    );
+
+    setSendingOtp(true);
+    try {
+      const res = await generateOtp(clean);
+      setOtpRequested(true);
+      setInfo(res.message);
+    } catch (err) {
+      setError(extractErrorMessage(err, "Unable to generate OTP. Please try again."));
+    } finally {
+      setSendingOtp(false);
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setInfo(null);
+
+    const cleanMsisdn = msisdn.trim().replace(/\s+/g, "");
+    if (!validateMsisdn(cleanMsisdn)) {
+      setError("Please enter a valid mobile number (MSISDN).");
+      return;
+    }
+
+    if (mode === "otp") {
+      if (!/^\d{4,8}$/.test(otp.trim())) {
+        setError("Please enter a valid numeric OTP (4–8 digits).");
+        return;
+      }
+    } else {
+      if (!/^\d{4,6}$/.test(mpin.trim())) {
+        setError("Please enter your 4–6 digit login MPIN.");
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    try {
+      if (mode === "otp") {
+        await loginWithOtp(cleanMsisdn, otp.trim());
+        setOtp("");
+      } else {
+        await loginWithMpin(cleanMsisdn, mpin.trim());
+        setMpin("");
+      }
+      router.push("/portal/dashboard");
+      router.refresh();
+    } catch (err) {
+      setError(extractErrorMessage(err, "Sign-in failed. Check your credentials and try again."));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <Card className="p-6 sm:p-8 lg:p-9">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-navy">Sign in to your account</h2>
+        <h2 className="text-2xl font-bold text-navy">Customer Sign In</h2>
         <p className="mt-1.5 text-sm text-slate-text">
-          Access your mobile plans, broadband invoices, and account preferences.
+          Sign in with your mobile number (MSISDN) using a one-time OTP or your login MPIN.
         </p>
       </div>
 
-      <DemoNotice className="mb-6" title="Authentication Preview">
-        No live identity provider is attached yet. Do not enter real passwords.
-        Explore the dashboard directly with sample data below.
-      </DemoNotice>
+      {/* Mode Switcher */}
+      <div
+        role="tablist"
+        aria-label="Login method"
+        className="inline-flex rounded-xl bg-surface-muted p-1 border border-slate-mist mb-6"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "otp"}
+          onClick={() => {
+            setMode("otp");
+            setError(null);
+            setInfo(null);
+          }}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer min-h-[40px] ${
+            mode === "otp"
+              ? "bg-white text-navy shadow-sm"
+              : "text-slate-text hover:text-navy"
+          }`}
+        >
+          OTP Login
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "mpin"}
+          onClick={() => {
+            setMode("mpin");
+            setError(null);
+            setInfo(null);
+          }}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer min-h-[40px] ${
+            mode === "mpin"
+              ? "bg-white text-navy shadow-sm"
+              : "text-slate-text hover:text-navy"
+          }`}
+        >
+          MPIN Login
+        </button>
+      </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        <FormField id="login-identifier" label="Email Address or Mobile Number" required>
-          <div className="relative">
-            <Mail
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
-              aria-hidden="true"
-            />
-            <input
-              id="login-identifier"
-              type="text"
-              autoComplete="username"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="name@company.example"
-              className={`${inputBaseClasses} pl-10`}
-            />
+        <FormField
+          id="login-msisdn"
+          label="Mobile Number (MSISDN)"
+          required
+          hint="Enter your subscriber MSISDN without spaces."
+        >
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <Smartphone
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
+                aria-hidden="true"
+              />
+              <input
+                id="login-msisdn"
+                type="tel"
+                autoComplete="username"
+                value={msisdn}
+                onChange={(e) => setMsisdn(e.target.value)}
+                placeholder="e.g., 6421000000"
+                className={`${inputBaseClasses} pl-10 tabular-nums`}
+              />
+            </div>
+            {mode === "otp" && (
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                disabled={sendingOtp}
+                onClick={handleSendOtp}
+              >
+                {sendingOtp ? "Sending..." : otpRequested ? "Resend OTP" : "Generate OTP"}
+              </Button>
+            )}
           </div>
         </FormField>
 
-        <FormField id="login-password" label="Password" required>
-          <div className="relative">
-            <Lock
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
-              aria-hidden="true"
-            />
-            <input
-              id="login-password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
-              className={`${inputBaseClasses} pl-10 pr-11`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-text-muted hover:text-navy hover:bg-surface-muted transition-colors cursor-pointer"
-            >
-              {showPassword ? (
-                <EyeOff className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Eye className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </FormField>
-
-        <div className="flex items-center justify-between gap-3">
-          <label className="inline-flex items-center gap-2 text-sm text-slate-text cursor-pointer">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border-border-strong accent-teal-dark"
-            />
-            <span>Remember me</span>
-          </label>
-          <button
-            type="button"
-            onClick={() => setShowReset((prev) => !prev)}
-            className="text-sm font-medium text-teal-dark hover:underline cursor-pointer"
+        {mode === "otp" ? (
+          <FormField
+            id="login-otp"
+            label="One-Time Password (OTP)"
+            required
+            hint="Enter the OTP sent to your mobile number."
           >
-            Forgot password?
-          </button>
-        </div>
+            <div className="relative">
+              <KeyRound
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
+                aria-hidden="true"
+              />
+              <input
+                id="login-otp"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value)}
+                placeholder="Enter OTP"
+                className={`${inputBaseClasses} pl-10 tabular-nums`}
+              />
+            </div>
+          </FormField>
+        ) : (
+          <FormField
+            id="login-mpin"
+            label="Login MPIN"
+            required
+            hint="Your login MPIN is separate from your wallet transaction PIN."
+          >
+            <div className="relative">
+              <Lock
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted"
+                aria-hidden="true"
+              />
+              <input
+                id="login-mpin"
+                type={showMpin ? "text" : "password"}
+                inputMode="numeric"
+                autoComplete="current-password"
+                value={mpin}
+                onChange={(e) => setMpin(e.target.value)}
+                placeholder="Enter login MPIN"
+                className={`${inputBaseClasses} pl-10 pr-11 tabular-nums`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowMpin((prev) => !prev)}
+                aria-label={showMpin ? "Hide MPIN" : "Show MPIN"}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-text-muted hover:text-navy hover:bg-surface-muted transition-colors cursor-pointer"
+              >
+                {showMpin ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+          </FormField>
+        )}
 
         {error && (
-          <p role="alert" className="text-sm font-medium text-error bg-error-soft border border-red-200 rounded-xl px-4 py-3">
+          <p
+            role="alert"
+            className="text-sm font-medium text-error bg-error-soft border border-red-200 rounded-xl px-4 py-3"
+          >
             {error}
           </p>
         )}
 
-        {status && (
-          <div role="status" className="rounded-xl border border-teal/40 bg-teal-soft px-4 py-3.5 text-sm text-navy flex items-start gap-2.5">
+        {info && (
+          <div
+            role="status"
+            className="rounded-xl border border-teal/40 bg-teal-soft px-4 py-3.5 text-sm text-navy flex items-start gap-2.5"
+          >
             <CheckCircle2 className="h-4 w-4 text-teal-dark shrink-0 mt-0.5" aria-hidden="true" />
-            <p className="leading-relaxed">{status}</p>
+            <p className="leading-relaxed">{info}</p>
           </div>
         )}
 
         <div className="flex flex-col sm:flex-row gap-3">
-          <Button type="submit" variant="secondary" size="lg" className="flex-1">
-            Validate Sign In
-          </Button>
-          <ButtonLink href="/portal/dashboard" variant="primary" size="lg" className="flex-1">
-            Preview Demo Portal
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            disabled={submitting}
+            className="flex-1"
+          >
+            {submitting
+              ? "Signing in..."
+              : mode === "otp"
+                ? "Sign In with OTP"
+                : "Sign In with MPIN"}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <ButtonLink
+            href="/portal/dashboard?demo=1"
+            variant="outline"
+            size="lg"
+            className="flex-1"
+          >
+            Offline Demo Preview
           </ButtonLink>
         </div>
       </form>
-
-      {showReset && (
-        <div className="mt-6 pt-6 border-t border-slate-mist">
-          <h3 className="text-sm font-semibold text-navy mb-2">
-            Password Recovery (Preview)
-          </h3>
-          <form onSubmit={handleReset} noValidate className="flex flex-col sm:flex-row gap-2.5">
-            <label htmlFor="reset-email" className="sr-only">
-              Recovery email address
-            </label>
-            <input
-              id="reset-email"
-              type="email"
-              value={resetEmail}
-              onChange={(e) => setResetEmail(e.target.value)}
-              placeholder="Enter account email"
-              className={inputBaseClasses}
-            />
-            <Button type="submit" variant="outline" size="md">
-              Request Reset
-            </Button>
-          </form>
-          {resetMessage && (
-            <p role="status" className="mt-2 text-xs text-slate-text">
-              {resetMessage}
-            </p>
-          )}
-        </div>
-      )}
 
       <p className="mt-7 pt-5 border-t border-slate-mist text-sm text-center text-slate-text">
         New to SairFlex Telecom?{" "}

@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/Button";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Learn about SairFlex Telecom's mission, service principles, and commitment to clear, reliable connectivity in Mauritius.",
+    "Learn about SairFlex Telecom's mission, service principles, and commitment to clear, reliable connectivity in Nauru.",
 };
 
 const values = [
@@ -66,7 +66,7 @@ export default function AboutPage() {
     <SiteShell>
       <PageHero
         eyebrow="About SairFlex"
-        title="Connecting Mauritius with clarity and care"
+        title="Connecting Nauru with clarity and care"
         description="We believe telecommunications software and service should feel calm, transparent, and effortless to manage across every device."
         breadcrumbs={[{ label: "About Us" }]}
       />
@@ -94,7 +94,7 @@ export default function AboutPage() {
               <h2 className="text-2xl font-bold text-white mb-3">Our Vision</h2>
               <p className="text-text-on-dark leading-relaxed">
                 To set a thoughtful standard for modern telecommunications in
-                Mauritius — pairing durable infrastructure planning with clear
+                Nauru — pairing durable infrastructure planning with clear
                 pricing, strong accessibility, and dependable day-to-day service.
               </p>
             </Card>

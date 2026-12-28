@@ -81,7 +81,7 @@ export default function BusinessPage() {
       <PageHero
         eyebrow="Enterprise Connectivity"
         title="Infrastructure engineered around business continuity"
-        description="Dedicated fiber, unified voice, and security architecture tailored for SMEs and multi-site organizations in Mauritius."
+        description="Dedicated fiber, unified voice, and security architecture tailored for SMEs and multi-site organizations in Nauru."
         breadcrumbs={[{ label: "Business" }]}
         actions={
           <>
@@ -155,7 +155,7 @@ export default function BusinessPage() {
           <SectionHeading
             eyebrow="Indicative Packages"
             title="Starting tiers for SMEs and enterprises"
-            description="Illustrative baseline pricing in MUR. Final proposals reflect exact site distance, redundancy, and SLA targets."
+            description="Illustrative baseline pricing in AUD. Final proposals reflect exact site distance, redundancy, and SLA targets."
           />
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">

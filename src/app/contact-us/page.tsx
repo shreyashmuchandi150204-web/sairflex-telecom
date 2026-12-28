@@ -19,7 +19,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Get in Touch"
         title="We're ready to help plan your connection"
-        description="Contact our team in Port Louis for residential fiber feasibility, mobile plan advice, or enterprise connectivity quotes."
+        description="Contact our team in Nauru for residential fiber feasibility, mobile plan advice, or enterprise connectivity quotes."
         breadcrumbs={[{ label: "Contact Us" }]}
       />
 

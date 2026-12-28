@@ -39,7 +39,7 @@ export default function SupportPage() {
             <ServiceCard
               icon={MapPin}
               title="Coverage Explorer"
-              description="Inspect indicative 4G, 5G-ready, and FTTH availability across Mauritius."
+              description="Inspect indicative 4G, 5G-ready, and FTTH availability across Nauru."
               href="/coverage"
               accent="coral"
               linkLabel="Check districts"

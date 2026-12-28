@@ -127,7 +127,7 @@ export default function RegisterForm() {
             </div>
           </FormField>
 
-          <FormField id="reg-mobile" label="Mobile Number" hint="Optional · +230 5000 0000">
+          <FormField id="reg-mobile" label="Mobile Number" hint="Optional · +674 555 0100">
             <div className="relative">
               <Smartphone className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" aria-hidden="true" />
               <input
@@ -136,7 +136,7 @@ export default function RegisterForm() {
                 autoComplete="tel"
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
-                placeholder="+230 5000 0000"
+                placeholder="+674 555 0100"
                 className={`${inputBaseClasses} pl-10`}
               />
             </div>

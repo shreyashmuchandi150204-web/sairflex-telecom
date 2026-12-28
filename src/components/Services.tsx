@@ -43,7 +43,7 @@ const services = [
     icon: MapPin,
     title: "Coverage Explorer",
     description:
-      "Inspect indicative 4G LTE, 5G-ready, and FTTH broadband availability across all nine districts of Mauritius.",
+      "Inspect indicative 4G LTE, 5G-ready, and FTTH broadband availability across all 14 districts of Nauru.",
     href: "/coverage",
     accent: "coral" as const,
     linkLabel: "Check coverage",

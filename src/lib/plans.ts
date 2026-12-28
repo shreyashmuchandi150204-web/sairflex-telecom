@@ -317,5 +317,5 @@ export const businessPackages: PlanItem[] = [
 
 export function formatMur(amount: number | null): string {
   if (amount === null) return "Custom";
-  return `MUR ${amount.toLocaleString("en-MU")}`;
+  return `AUD ${amount.toLocaleString("en-AU")}`;
 }
